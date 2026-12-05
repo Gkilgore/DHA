@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DHA Contracting: brutalist mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{--black:#12110f;--coal:#1e1c19;--mid:#a8a6a1;--pale:#d8d5ce;--led:#f97233;--pad:clamp(20px,4vw,64px)}
+*{box-sizing:border-box}
+html{background:var(--black)}
+body{margin:0;font:450 18px/1.55 Archivo,system-ui,sans-serif;color:var(--pale);background:var(--black);overflow-x:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+h1,h2,h3,.xl{font-weight:900;font-stretch:125%;line-height:.88;text-transform:uppercase;letter-spacing:-.025em}
+h2{font-size:clamp(38px,6.6vw,112px)}
+:focus-visible{outline:4px solid var(--led);outline-offset:4px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.boards{background:#a8a6a1 url(img/concrete-boards.jpg) 0 0/1024px}
+.smooth{background:#a8a6a1 url(img/concrete-smooth.jpg) 0 0/1024px}
+.cast{color:#1b1a17;text-shadow:0 2px 0 rgba(255,255,255,.34),0 -1px 0 rgba(0,0,0,.6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 30px;font:800 17px/1 Archivo,sans-serif;font-stretch:112%;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.hot{background:var(--led);color:var(--black)}.hot:hover{background:#ff9159;box-shadow:0 0 44px rgba(249,114,51,.55)}
+.dark{background:var(--black);color:#fff}.dark:hover{background:#38342f}
+.btn{transition:background .25s,box-shadow .25s}
+
+/* nav */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{background:var(--black);padding:16px 26px;display:block}.logo img{height:46px;width:auto;filter:brightness(0) invert(1)}
+.links{display:flex;background:var(--black)}
+.links a{display:flex;align-items:center;min-height:78px;padding:0 22px;text-decoration:none;font-weight:700;color:#fff;font-size:16px}
+.links a:hover{color:var(--led)}.links a.hot,.links a.hot:hover{color:var(--black)}
+
+/* hero */
+.hero-stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--black)}
+.board{position:absolute;inset:0}
+.board img{object-position:50% 40%}
+.board img,.dim{will-change:transform,opacity}.dim{position:absolute;inset:0;background:#080706;opacity:0}
+.board p{position:absolute;z-index:2;left:0;bottom:0;background:var(--black);color:#fff;padding:18px 26px;font-weight:700}
+.wall{position:absolute;inset:0}
+.wall .cast{position:absolute;left:var(--pad);right:var(--pad);top:calc(78px + 5vh)}
+.wall .cast,.in .cast{font-stretch:80%;line-height:.86;letter-spacing:-.015em}
+.line{display:block;white-space:nowrap;width:max-content;font-size:8vw}
+.line+.line{margin-top:.03em}
+.slab{position:absolute;top:0;bottom:0;overflow:visible;will-change:transform}
+.face{position:absolute;inset:0;overflow:hidden;box-shadow:0 0 60px 10px rgba(0,0,0,.65);will-change:transform}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0) 5px,rgba(0,0,0,0) 78%,rgba(0,0,0,.42))}
+.face .in{position:absolute;top:0;bottom:0}
+.tie{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#0b0a09 45%,#4a4843 62%,#d5d3cc 100%)}
+.foot{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:stretch;justify-content:space-between;background:var(--black)}
+.foot p{padding:24px var(--pad);max-width:64ch;color:#fff}
+.foot div{display:flex}.foot .btn{min-height:100%;padding:0 34px}
+.foot .dark{background:#38342f}.foot .dark:hover{background:#4c4740}
+
+/* the build */
+.build{position:relative;color:#1b1a17}
+.steps{list-style:none;padding:110px var(--pad) 90px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px 40px}
+.step h3{font-size:clamp(28px,2.6vw,42px);margin-bottom:14px}
+.step p{max-width:34ch;font-weight:650;font-size:20px;line-height:1.4;margin-bottom:22px}
+.step .recess{border-width:16px;aspect-ratio:4/3}.step .recess img{width:100%;margin:0}
+.build canvas,.stamp,.rail,.truth,.night{display:none}
+.live{height:100vh;height:100svh;overflow:hidden;--night:0}
+.live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
+.live canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.live .steps{display:block;padding:0;position:absolute;inset:0;pointer-events:none}
+.live .step{position:absolute;inset:0;visibility:hidden}
+.live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
+.live .step h3{white-space:nowrap;margin:0 0 14px;font-size:clamp(38px,4.8vw,92px)}
+.live .step p{margin:0;text-wrap:balance;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
+.live .step .recess{position:absolute;right:var(--pad);bottom:5vh;width:clamp(200px,21vw,360px)}
+.live .step .still{display:none}
+.live .stamp{display:block;visibility:hidden;position:absolute;left:62%;top:37%;margin:-.7em 0 0 -3.1em;padding:.2em .3em .16em;font-size:clamp(40px,7vw,120px);background:var(--led);color:var(--black);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.live .rail{display:grid;gap:7px;position:absolute;right:18px;top:calc(78px + 6vh);width:10px;height:34vh;grid-auto-rows:1fr}
+.rail i{background:rgba(120,116,108,.55);overflow:hidden}.rail i::after{content:"";display:block;height:100%;background:var(--led);transform:scaleY(var(--f,0));transform-origin:0 0}
+.real{display:none}.live .real{display:block;visibility:hidden;position:absolute;inset:0;overflow:hidden;background:#0b0a09}.real img{position:absolute;inset:0;transform-origin:42.5% 50%;will-change:transform}
+.live .truth{display:block;position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:18px 26px;font-weight:700;visibility:hidden}
+
+.tag{position:absolute;left:0;bottom:0;z-index:1;background:var(--black);color:#fff;font-size:14px;line-height:1.2;padding:7px 11px}
+
+/* skyline: concrete columns rise ahead of the next section */
+.rise{position:relative;z-index:3}
+.sky{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:48vh;display:none;pointer-events:none}
+.sky i{flex:1;margin-right:-1px;transform-origin:50% 100%;background:var(--c)}
+.sky.on{display:flex}
+
+/* low light on the concrete, and letters that switch on */
+.rake{position:absolute;inset:0;opacity:0;background:radial-gradient(circle 62vmax at 68% 18%,rgba(10,9,8,.36) 0,rgba(10,9,8,.66) 42%,rgba(10,9,8,.93) 100%)}
+.in .glow{opacity:0;color:#ffe9d8;text-shadow:0 0 .05em rgba(255,150,90,.95),0 0 .22em rgba(249,114,51,.85),0 0 .7em rgba(249,114,51,.5)}
+
+/* louvres */
+.services{background:var(--black);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:540px;padding-top:calc(78px + 3.5vh)}
+.services h2{padding:0 var(--pad);margin-bottom:3.5vh;color:#fff;font-size:clamp(38px,min(6vw,12vh),104px)}
+.fins{display:flex;flex:1;min-height:0;perspective:1500px;list-style:none}
+.fin{position:relative;flex:1 1 0;min-width:0;transform-origin:0 50%}
+.fin a{position:absolute;inset:0;overflow:hidden;display:block;text-decoration:none;color:#fff;border-left:clamp(16px,2vw,30px) solid;border-image:url(img/concrete-boards.jpg) 0 0 0 360 stretch}
+.fin a:focus-visible{outline-offset:-6px}
+.fin img{position:absolute;left:50%;top:0;width:max(54vw,560px);max-width:none;transform:translateX(-50%)}
+.fin a::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.75),transparent 90px),linear-gradient(transparent 40%,rgba(10,9,8,.92))}
+.fin a::after{content:"";position:absolute;inset:0;z-index:1;background:#12110f;opacity:.5;transition:opacity .5s}
+.fin.on a::after{opacity:0}
+.fin .v{position:absolute;z-index:2;left:50%;bottom:30px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(23px,2.5vw,40px);white-space:nowrap;transition:opacity .25s}
+.fin .h{position:absolute;z-index:2;left:32px;bottom:30px;width:min(40vw,560px);opacity:0;transform:translateY(24px);transition:opacity .2s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.fin .h strong{display:block;font-size:clamp(30px,3.6vw,60px);margin-bottom:12px}
+.fin.on .v{opacity:0}.fin.on .h{opacity:1;transform:none;transition-delay:.2s}
+
+/* gallery */
+.gallery{color:#1b1a17;position:relative;overflow:auto hidden}
+.track{display:flex;align-items:center;height:100vh;height:100svh;width:max-content;padding:78px 12vw 0 var(--pad)}
+.track h2{font-size:clamp(60px,10.5vw,190px);margin-right:5vw}
+.work{display:block;text-decoration:none;flex:none;margin-right:9vw}
+.recess{display:block;overflow:hidden;border:solid clamp(18px,2.4vw,38px);border-color:#4e4c48 #75736d #d6d4cd #b9b7b0;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 3px 0 1px rgba(255,255,255,.35);position:relative}
+.recess::after{content:"";position:absolute;inset:0;box-shadow:inset 0 26px 40px -8px rgba(0,0,0,.7);pointer-events:none}
+.recess img{width:118%;max-width:none;margin-left:-9%}
+.work strong{display:block;font-size:clamp(25px,2.7vw,44px);margin-top:20px}
+.work span.d{font-weight:650}
+.w1 .recess{width:47vw;height:60vh}.w2{margin-top:-13vh}.w2 .recess{width:30vw;height:46vh}.w3{margin-top:11vh}.w3 .recess{width:37vw;height:52vh}.w4{margin-top:-6vh}.w4 .recess{width:40vw;height:54vh}
+
+/* family */
+.family{display:grid;grid-template-columns:1.08fr 1fr;background:var(--coal);min-height:100vh}
+.hoist{position:relative;overflow:hidden;min-height:70vh}
+.hoist img{position:absolute;inset:0;object-position:72% 50%}.hoist.pan img{right:auto;width:auto;min-width:100%;max-width:none;will-change:transform}
+.lid{position:absolute;inset:0;box-shadow:0 30px 60px rgba(0,0,0,.7)}
+.lid::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(#e0ddd6,#55524d 20%,#2c2a27)}
+.story{padding:clamp(80px,12vh,150px) var(--pad);align-self:center}
+.story h2{color:#fff;font-size:clamp(38px,5.2vw,92px);margin-bottom:36px}
+.story p{max-width:52ch;margin-top:20px;font-size:clamp(18px,1.4vw,21px)}
+
+/* contact */
+.contact{background:var(--black)}
+.led{display:block;padding:calc(78px + 4vh) var(--pad) clamp(36px,3.6vw,60px)}
+.led canvas{display:block;width:100%}
+.quote{display:grid;grid-template-columns:5fr 8fr}
+.side{color:#1b1a17;padding:clamp(48px,5vw,90px) var(--pad)}
+.side>div{position:sticky;top:calc(78px + 5vh)}
+.side h2{font-size:clamp(44px,5.4vw,96px)}
+.side p{margin-top:28px;max-width:30ch;font-weight:650;font-size:20px}
+.side a{font-weight:800;text-underline-offset:4px}
+form{padding:clamp(40px,4vw,72px) 0 0;background:var(--coal);display:grid;grid-template-columns:1fr 1fr;gap:34px 44px}
+form>*{margin:0 0 0 clamp(24px,4vw,64px)}form>.half+.half{margin:0 var(--pad) 0 0}form>.full{grid-column:1/-1;margin-right:var(--pad)}
+form label.f,legend{display:block;padding:0;font-weight:700;font-size:17px;color:#c9c4ba}
+fieldset{border:0;padding:0;min-width:0}
+/* each choice is a line of the board: unlit until you pick it */
+.pick{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;margin-top:10px}
+.pick label{position:relative;display:flex;align-items:center;gap:16px;min-height:58px;border-bottom:2px solid #3b3731;cursor:pointer;font-weight:900;font-stretch:104%;font-size:clamp(19px,1.72vw,30px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;color:#a8a297;transition:color .15s}
+.pick label:last-child{grid-column:1/-1}
+.pick label::before{content:"";flex:none;width:15px;height:15px;border-radius:50%;background:#0c0b0a;box-shadow:inset 0 0 0 2px #5d574e}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick label:hover{color:#fff}
+.pick label:has(:checked){color:#ffe9d8;text-shadow:0 0 .1em rgba(255,150,90,.8),0 0 .5em rgba(249,114,51,.7);animation:lit .42s linear}
+.pick label:has(:checked)::before{background:var(--led);box-shadow:0 0 14px 3px rgba(249,114,51,.75)}
+.pick label:has(:focus-visible){outline:3px solid var(--led);outline-offset:4px}
+@keyframes lit{0%,28%,62%{opacity:.35}14%,45%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pick label:has(:checked){animation:none}}
+.ln{position:relative}.ln::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--led);transform:scaleX(0);transform-origin:0 0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.ln:focus-within::after{transform:none}
+.ln input,.ln textarea{display:block;width:100%;margin:0;padding:8px 0 14px;font:650 24px/1.35 Archivo,sans-serif;color:#fff;caret-color:var(--led);background:none;border:0;border-bottom:3px solid #6b655b;border-radius:0;outline:0}
+.ln textarea{resize:none;field-sizing:content;min-height:88px;max-height:320px}
+.ln input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:inset 0 0 0 99px var(--coal);caret-color:#fff}
+.err{display:none;margin-top:10px;font-weight:650;font-size:16px;color:#ffb38c}.bad>.err{display:block}.bad .ln input,.bad .ln textarea{border-color:#ffb38c}
+form>.go{grid-column:1/-1;margin:10px 0 0;display:flex;align-items:stretch;min-height:104px;background:var(--led)}
+.go button{flex:1;padding:0 clamp(24px,4vw,64px);text-align:left;border:0;background:none;color:var(--black);cursor:pointer;font:900 clamp(26px,2.6vw,46px)/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:-.02em;text-transform:uppercase;transition:background .25s,padding .45s cubic-bezier(.2,.8,.2,1)}
+.go button:hover{background:#ff9159;padding-left:clamp(44px,5.4vw,96px)}.go button:focus-visible{outline-color:#fff;outline-offset:-10px}
+#note:not(:empty){align-self:center;max-width:34ch;padding:14px var(--pad) 14px 0;color:var(--black);font-weight:700;font-size:17px;line-height:1.35}
+footer{display:flex;flex-wrap:wrap;gap:14px 44px;padding:44px var(--pad);font-weight:600}
+footer span{margin-right:auto}
+.callbar{display:none}
+
+@media(max-width:800px){
+ body{font-size:17px;padding-bottom:64px}
+ h1,h2,h3,.xl{font-stretch:88%}
+ .logo{padding:11px 18px}.logo img{height:38px}
+ .links a{display:none}.links a.m{display:flex;min-height:60px}
+ .wall .cast,.in .cast{top:84px;font-stretch:84%}.bit{display:block;width:max-content;white-space:nowrap;line-height:.84}
+ .foot{display:block;padding-bottom:60px}.foot p{padding:20px var(--pad) 18px}.foot div{display:none}
+ .board img{object-position:50% 50%}.board p{bottom:60px}
+ .live .say{right:0;width:auto;padding:22px var(--pad) 84px}.live .step h3{font-size:10.4vw;margin-bottom:12px}.live .step p{font-size:17px;min-height:3em}
+ .live .step .recess{display:none}.live .stamp{left:50%;top:32%;font-size:15vw}.live .truth{bottom:auto;top:68%;right:0}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
+ .sky{height:34vh}
+ .services{display:block;height:auto;padding-top:104px}.services h2{margin-bottom:32px}
+ .fins{display:block;height:auto}.fin{height:80vw}.fin img{width:100%;object-position:50% 12%}.fin .v{display:none}.fin .h{opacity:1;transform:none;left:20px;bottom:20px;width:80vw}.fin a::after{display:none}
+ .gallery{padding:88px 0 72px}
+ .track{display:block;height:auto;width:auto;padding:0 var(--pad)}.track h2{margin:0 0 36px;font-size:17vw}
+ .work,.w2,.w3,.w4{margin:0 0 48px}.work .recess{width:100%;height:66vw}
+ .family,.quote,form,.pick{grid-template-columns:1fr}.led{padding-top:92px}form{gap:30px}form>*,form>.half+.half,form>.full{margin:0 var(--pad)}form>.go{margin:6px 0 0;display:block;min-height:0}.go button{width:100%;min-height:86px;font-stretch:100%}#note:not(:empty){padding:0 var(--pad) 22px}.pick label{min-height:54px;font-size:21px}
+ .hoist{min-height:0;height:88vw}
+ .callbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;inset:auto 0 0;z-index:50}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="logo" href="#top"><img src="../assets/img/dha/DHA_Logo.png" alt="DHA Contracting home"></a>
+  <nav class="links" aria-label="Main">
+    <a href="#services">Services</a><a class="m" href="#work">Projects</a><a href="#family">About</a><a href="tel:+18458265862">(845) 826-5862</a><a class="hot" href="#contact">Get a quote</a>
+  </nav>
+</div>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-stage">
+    <div class="board"><img src="union-wide.jpg" alt="Union Farmers football scoreboard installed by DHA"><i class="dim"></i><p>Union High School, 2021</p></div>
+    <div class="wall boards">
+      <h1 class="cast xl"><span class="line"><span class="bit">Score</span><span class="bit">board</span></span> <span class="line"><span class="bit">&amp; video</span><span class="bit">board</span></span> <span class="line"><span class="bit">installers</span></span></h1>
+    </div>
+    <div class="foot">
+      <p>We handle the permits, footing, steel, installation and hookup. Based in Mahwah, NJ. Working in all 50 states.</p>
+      <div><a class="btn dark" href="#work">View projects</a><a class="btn hot" href="#contact">Get a quote</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="build smooth" aria-label="How we build">
+  <h2 class="vh">How an installation works</h2>
+  <div class="night"></div><canvas aria-hidden="true"></canvas>
+  <ol class="steps">
+    <li class="step"><div class="say"><h3>Site &amp; permits</h3><p>We help you choose a location, handle the permits and work with the town.</p></div></li>
+    <li class="step"><div class="say"><h3>Excavation</h3><p>We dig out the footing.</p></div><span class="recess"><img src="../assets/img/portfolio/MOlive_VB/2.jpg" alt="Excavated footing with rebar"><b class="tag">Mt. Olive High School</b></span></li>
+    <li class="step"><div class="say"><h3>Steel</h3><p>The rebar goes in, and the posts are set and braced.</p></div><span class="recess"><img src="../assets/img/portfolio/MOlive_VB/4.jpg" alt="Steel posts braced in the rebar"><b class="tag">Mt. Olive High School</b></span></li>
+    <li class="step"><div class="say"><h3>Concrete</h3><p>We pour the footing with the steel in place.</p></div><span class="recess"><img src="../assets/img/portfolio/MOlive_VB/3.jpg" alt="Finished concrete footing"><b class="tag">Mt. Olive High School</b></span></li>
+    <li class="step"><div class="say"><h3>Installation</h3><p>The scoreboard or videoboard is lifted up and mounted to the steel.</p></div><span class="recess"><img src="../assets/img/portfolio/LongBranch_VB/3.jpg" alt="Crew working under a new videoboard"><b class="tag">Long Branch Public Schools</b></span></li>
+    <li class="step"><div class="say"><h3>Power</h3><p>We connect the board and power it up.</p></div><span class="recess still"><img src="../assets/img/Serv_Thmbs/Videoboard.jpg" alt="Videoboard showing an American flag"><b class="tag">Mt. Olive High School</b></span></li>
+  </ol>
+  <div class="stamp xl" aria-hidden="true">Approved</div>
+  <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="real"><img src="img/horowitz.jpg" alt="Lit Nevco videoboard at Coach Jerry Horowitz Football Field"></div>
+  <p class="truth">Nevco videoboard, Coach Jerry Horowitz Football Field</p>
+</section>
+
+<section class="services rise" id="services"><div class="sky" style="--c:#12110f"></div>
+  <h2 class="split">Services</h2>
+  <ul class="fins">
+    <li class="fin on"><a href="../Service-details_Scoreboards.html"><img src="img/vikings.jpg" alt=""><span class="v xl" aria-hidden="true">Scoreboards</span><span class="h"><strong class="xl">Scoreboards</strong>Indoor and outdoor. Football, basketball, baseball, soccer, swimming.</span></a></li>
+    <li class="fin"><a href="../Service-details_Videoboards.html"><img src="img/riverbank.jpg" alt=""><span class="v xl" aria-hidden="true">Videoboards</span><span class="h"><strong class="xl">Videoboards</strong>LED boards for replays, live video and sponsor ads.</span></a></li>
+    <li class="fin"><a href="../Service-details_MsgCenters.html"><img src="img/charlotte-valley.jpg" alt=""><span class="v xl" aria-hidden="true">Message centers</span><span class="h"><strong class="xl">Message centers</strong>Programmable signs for towns, schools and businesses.</span></a></li>
+    <li class="fin"><a href="../Service-details_NewStructures.html"><img src="img/posts.jpg" alt=""><span class="v xl" aria-hidden="true">Structures</span><span class="h"><strong class="xl">Structures</strong>Spread footings, steel and suspension systems.</span></a></li>
+    <li class="fin"><a href="../Service-details_Service.html"><img src="../assets/img/Serv_Thmbs/service_LB.jpg" alt=""><span class="v xl" aria-hidden="true">Repair</span><span class="h"><strong class="xl">Repair</strong>Troubleshooting, parts and manufacturer warranty work.</span></a></li>
+    <li class="fin"><a href="../Service-details_Other.html"><img src="../assets/img/Serv_Thmbs/OtherEOP.jpg" alt=""><span class="v xl" aria-hidden="true">Shot clocks</span><span class="h"><strong class="xl">Shot clocks</strong>End-of-period lights, locker room clocks and sound systems too.</span></a></li>
+  </ul>
+</section>
+
+<section class="gallery smooth" id="work">
+  <div class="track smooth">
+    <h2 class="cast">Our<br>work</h2>
+    <a class="work w1" href="../portfolio_Sites/portfolio_CapeMayFerry.html"><span class="recess"><img src="img/cape-may.jpg" alt=""></span><strong class="xl">Cape May / Lewes Ferry</strong><span class="d">Daktronics toll booth and lane displays, 2023</span></a>
+    <a class="work w2" href="../portfolio_Sites/portfolio_SouthBrunswick_SB.html"><span class="recess"><img src="../assets/img/portfolio/SouthBrunswick_SB/1.jpg" alt=""></span><strong class="xl">South Brunswick</strong><span class="d">Two Daktronics basketball scoreboards, 2020</span></a>
+    <a class="work w3" href="../portfolio_Sites/portfolio_Aberdeen_MC.html"><span class="recess"><img src="../assets/img/portfolio/Aberdeen_MC/4.jpg" alt=""></span><strong class="xl">Aberdeen Township</strong><span class="d">Daktronics message center, footing and steel, 2020</span></a>
+    <a class="work w4" href="../portfolio_Sites/portfolio_PrincetonDay_SB.html"><span class="recess"><img src="../assets/img/portfolio/PrincetonDay_SB/1.jpg" alt=""></span><strong class="xl">Princeton Day School</strong><span class="d">Nevco boards for baseball, softball, soccer and lacrosse</span></a>
+    <a class="btn dark" href="../portfolio.html">All projects</a>
+  </div>
+</section>
+
+<section class="family rise" id="family"><div class="sky" style="--c:#1e1c19"></div>
+  <div class="hoist"><img src="../assets/img/portfolio/Union_SB/1.jpg" alt="DHA crane truck lifting the Union scoreboard into place"><div class="lid boards"></div></div>
+  <div class="story">
+    <h2 class="split">Family run since 2019</h2>
+    <p>Dylan studied engineering at SUNY Buffalo, then worked for a scoreboard installation company in Pearl River, New York.</p>
+    <p>He left to work as an engineer in Orangetown, but the people he'd met on installs kept asking him to start his own company. He opened DHA in 2019.</p>
+    <p>His dad and brother-in-law work with him, along with the rest of the crew.</p>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <a class="led" href="tel:+18458265862" aria-label="Call (845) 826-5862"><canvas aria-hidden="true"></canvas></a>
+  <div class="quote">
+    <div class="side smooth"><div>
+      <h2 class="cast">Get a quote</h2>
+      <p>Call, email or fill out the form and we'll get back to you.</p>
+      <p><a href="tel:+18458265862">(845) 826-5862</a><br><a href="mailto:Dylan@dhacontracting.com">Dylan@dhacontracting.com</a></p>
+      <p>15 Boulder Trail<br>Mahwah, NJ 07430</p>
+    </div></div>
+    <form novalidate>
+      <fieldset class="full" data-need="Pick the closest one."><legend>What do you need?</legend><div class="pick">
+        <label><input type="radio" name="project_type" value="Scoreboard" required>Scoreboard</label>
+        <label><input type="radio" name="project_type" value="Videoboard">Videoboard</label>
+        <label><input type="radio" name="project_type" value="Msg Center">Message center</label>
+        <label><input type="radio" name="project_type" value="Stadium Lights">Stadium lights</label>
+        <label><input type="radio" name="project_type" value="New Structure">New structure</label>
+        <label><input type="radio" name="project_type" value="Repair/Service">Repair</label>
+        <label><input type="radio" name="project_type" value="Other Installation">Something else</label>
+      </div></fieldset>
+      <div class="half" data-need="Enter your name."><label class="f" for="q-name">Your name</label><div class="ln"><input id="q-name" type="text" name="name" autocomplete="name" required></div></div>
+      <div class="half" data-need="Enter an email address, like name@school.org."><label class="f" for="q-email">Email</label><div class="ln"><input id="q-email" type="email" name="email" autocomplete="email" required></div></div>
+      <div class="full"><label class="f" for="q-org">School, town or company</label><div class="ln"><input id="q-org" type="text" name="organization" autocomplete="organization"></div></div>
+      <div class="full" data-need="Tell us a little about the job."><label class="f" for="q-msg">Project details, like size, location and timeline</label><div class="ln"><textarea id="q-msg" name="message" required></textarea></div></div>
+      <div class="go"><button>Send request</button><span id="note" role="status"></span></div>
+    </form>
+  </div>
+</section>
+</main>
+<footer><span>&copy; DHA Contracting LLC</span><a href="../blog.html">Blog</a><a href="https://www.instagram.com/dha_contracting">Instagram</a></footer>
+<div class="callbar"><a class="btn dark" href="tel:+18458265862">Call</a><a class="btn hot" href="#contact">Get a quote</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous"></script>
+<script type="module">
+import { createScene, storyboard, startState, STEPS, STOPS } from './build-scene.mjs';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+history.scrollRestoration = 'manual';
+const nav = performance.getEntriesByType('navigation')[0], back = nav && nav.type !== 'navigate' ? +sessionStorage.dhaSpot || 0 : 0;
+addEventListener('pagehide', () => { sessionStorage.dhaSpot = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight); });
+/* The form: plain messages next to whatever is missing */
+const form = $('form'), needs = $$('[data-need]', form);
+const check = box => { const f = $('[required]', box), ok = f.checkValidity() && (f.type === 'radio' || f.value.trim() !== ''); box.classList.toggle('bad', !ok); f.toggleAttribute('aria-invalid', !ok); return ok; };
+needs.forEach((box, i) => { const p = document.createElement('p'); p.className = 'err'; p.id = 'err' + i; p.textContent = box.dataset.need; box.append(p); $('[required]', box).setAttribute('aria-describedby', p.id); box.addEventListener('input', () => box.classList.contains('bad') && check(box)); });
+form.addEventListener('submit', e => { e.preventDefault(); const bad = needs.filter(b => !check(b)); if (bad[0]) { $('#note').textContent = ''; $('[required]', bad[0]).focus(); } else $('#note').textContent = 'This is a mockup, so nothing was sent.'; });
+
+/* Stretch each headline line to one shared width, so it reads as a single block */
+function fit() {
+  const h = $('.wall > .cast'), stage = $('.hero-stage'), w = stage.clientWidth - 2 * parseFloat(getComputedStyle(h).left);
+  const parts = $$(matchMedia('(max-width:800px)').matches ? '.bit' : '.line', h);
+  $$('.bit,.line', h).forEach(l => l.style.fontSize = '');
+  parts.forEach(l => { l.style.fontSize = '100px'; l.style.fontSize = (100 * w / l.getBoundingClientRect().width) + 'px'; });
+  const room = stage.offsetHeight - parseFloat(getComputedStyle(h).top) - $('.foot').offsetHeight - 16, k = room / h.offsetHeight;
+  if (k < 1) parts.forEach(l => l.style.fontSize = parseFloat(l.style.fontSize) * k + 'px');
+}
+
+/* LED phone number, drawn dot by dot like a real board */
+const GLYPH = {0:'0111010001100111010111001100010111 0',1:'00100011000010000100001000010001110',2:'01110100010000100010001000100011111',3:'11111000100010000010000011000101110',4:'00010001100101010010111110001000010',5:'11111100001111000001000011000101110',6:'00110010001000011110100011000101110',7:'11111000010001000100010000100001000',8:'01110100011000101110100011000101110',9:'01110100011000101111000010001001100','-':'00000000000000011111000000000000000'};
+for (const k in GLYPH) GLYPH[k] = GLYPH[k].replace(' ', '');
+const led = { p: 1 };
+function drawLed() {
+  const c = $('.led canvas'), W = c.clientWidth, narrow = W < 700;
+  const rows = narrow ? ['845-', '826-5862'] : ['845-826-5862'];
+  const cols = Math.max(...rows.map(r => r.length)) * 6 - 1, s = W / cols, H = s * (rows.length * 9 - 2), d = Math.min(devicePixelRatio || 1, 2);
+  if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.height = H + 'px'; }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const total = rows.join('').length; let n = 0;
+  rows.forEach((row, ry) => { for (let i = 0; i < cols / 6; i++) {
+    const real = row[i], idx = real ? n++ : -1; let ch = real;
+    if (real && real !== '-' && led.p * total < idx + 1) ch = led.p === 0 ? null : String(Math.floor(Math.random() * 10));
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
+      const on = ch && GLYPH[ch][y * 5 + x] === '1', cx = (i * 6 + x + .5) * s, cy = (ry * 9 + y + .5) * s;
+      if (on) { g.fillStyle = 'rgba(249,114,51,.2)'; g.beginPath(); g.arc(cx, cy, s * .72, 0, 7); g.fill(); }
+      g.fillStyle = on ? '#ff8a4c' : '#282420'; g.beginPath(); g.arc(cx, cy, s * .37, 0, 7); g.fill();
+    }
+  } });
+}
+const rollLed = () => gsap.fromTo(led, { p: 0 }, { p: 1, duration: 1.7, ease: 'none', overwrite: true, onUpdate: drawLed });
+
+/* Services: hover or focus opens a fin */
+const fins = $$('.fin');
+const wide = matchMedia('(min-width:801px)');
+function openFin(f, t = .8) {
+  fins.forEach(x => x.classList.toggle('on', x === f));
+  if (window.gsap && wide.matches) gsap.to(fins, { flexGrow: (i, x) => x === f ? 5.2 : 1, duration: t, ease: 'expo.out', overwrite: 'auto' });
+}
+fins.forEach(f => { f.addEventListener('mouseenter', () => openFin(f)); f.addEventListener('focusin', () => openFin(f)); });
+
+document.fonts.ready.then(() => {
+  fit(); drawLed();
+  if (!window.gsap) return;
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  scrollTo(0, 0);
+  const webgl = !!document.createElement('canvas').getContext('webgl2');
+  openFin(fins[0], 0);
+  const mm = gsap.matchMedia();
+
+  mm.add({ big: '(min-width:801px) and (prefers-reduced-motion:no-preference)', small: '(max-width:800px) and (prefers-reduced-motion:no-preference)' }, ctx => {
+    const { big } = ctx.conditions, off = [], clamp = gsap.utils.clamp;
+    const on = (type, fn, o) => { addEventListener(type, fn, o); off.push(() => removeEventListener(type, fn, o)); };
+    fit();
+
+    /* ONE SCROLL, ONE STEP. The page is a list of places: every step of a "deck" (a pinned section with stops) and
+       the top of every other section. A wheel flick, swipe or arrow key goes to the next place. Sections taller than
+       the screen scroll normally until their edge. Dragging the scrollbar works too: every place has a real position. */
+    const decks = []; let gone = false, locked = 0, lastT = 0, lastSize = 0, coast = 180, ride = null, spill = false;
+    const clock = () => performance.now();
+    function deck(trigger, n, { gap = .35, tail = 0, play }) {
+      const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * innerHeight,
+        go(k, hold = 900) { if (k === d.i) return; const from = d.i; d.i = k; locked = clock() + hold; play(k, from); },
+        step(k) { d.go(k); scrollTo(0, d.pos(d.i)); } };
+      d.st = ScrollTrigger.create({ trigger, start: 'top top', end: () => '+=' + (((n - 1) * gap + tail) * innerHeight + 4), pin: true,
+        onEnter: () => { if (!ride) locked = Math.max(locked, clock() + 500); },
+        onUpdate: t => {
+          const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * innerHeight)));
+          if (k === d.i) return;
+          if (!ride && clock() < locked && clock() - lastT < coast) { if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
+        },
+        onLeave: () => d.go(n - 1, 0), onLeaveBack: () => d.go(0, 0) });
+      decks.push(d); return d;
+    }
+    const here = () => decks.find(d => scrollY >= d.st.start - 1 && scrollY <= d.pos(d.n - 1) + 4);
+
+    let places = [];
+    const chart = () => {
+      const flat = (big ? ['.services', '.family', '.contact'] : ['.services']).map(q => {
+        const r = $(q).getBoundingClientRect(), y = Math.round(r.top + scrollY), over = r.height - innerHeight;
+        return { y, last: q === '.contact' || !big, end: over > 24 ? y + over : y };
+      });
+      places = decks.flatMap(d => Array.from({ length: d.n }, (_, k) => ({ y: d.pos(k), end: d.pos(k), d, k }))).concat(flat).sort((a, b) => a.y - b.y);
+    };
+    ScrollTrigger.addEventListener('refresh', chart); off.push(() => ScrollTrigger.removeEventListener('refresh', chart));
+    const endOf = p => p.last ? ScrollTrigger.maxScroll(window) : p.end;
+    // what one flick should do from here: a place to go to, { room } to scroll normally, or nothing at the ends of the page
+    function ahead(way) {
+      const y = scrollY, d = here(); let i = d ? places.findIndex(p => p.d === d && p.k === d.i) : places.findIndex(p => y >= p.y - 3 && y <= endOf(p) + 3);
+      if (i < 0) return way > 0 ? places.find(p => p.y > y) : places.findLast(p => endOf(p) < y);
+      const room = d ? 0 : way > 0 ? endOf(places[i]) - y : y - places[i].y;
+      return room > 3 ? { room } : places[i + way];
+    }
+    function travel(p, way) {
+      const d = here(); if (d && p.d === d) return d.step(p.k);
+      const at = { y: scrollY }, to = way > 0 ? p.y : endOf(p); spill = true;
+      ride = gsap.to(at, { y: to, duration: clamp(.75, 1.45, .45 + Math.abs(to - at.y) / innerHeight * .6), ease: 'power2.inOut',
+        onUpdate: () => { scrollTo(0, at.y); ScrollTrigger.update(); }, onComplete: () => { ride = null; locked = clock() + 80; } });
+    }
+    off.push(() => ride && ride.kill());
+
+    on('wheel', e => {
+      if (e.ctrlKey || !e.deltaY) return;
+      const t = clock(), size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), way = Math.sign(e.deltaY);
+      // a trackpad keeps coasting after the fingers lift: shrinking deltas are the same flick, not a new one
+      const fresh = t - lastT > 180 || (size >= 40 ? size >= lastSize : size > lastSize * 1.5 + 2);
+      lastT = t; lastSize = size; coast = 180;
+      const stop = () => { if (e.cancelable) e.preventDefault(); };
+      if (ride) return stop();
+      const p = ahead(way); if (!p) return;
+      if (p.room) {
+        if (spill && !fresh) return stop(); // what is left of the flick that brought us here
+        spill = false; if (size >= p.room) { stop(); scrollTo(0, scrollY + way * p.room); locked = t + 300; }
+        return;
+      }
+      stop(); const d = here();
+      if (fresh && t > locked) travel(p, way); else if (d && Math.abs(scrollY - d.pos(d.i)) > 1) scrollTo(0, d.pos(d.i));
+    }, { passive: false });
+
+    let ty = 0, used = false, free = false;
+    on('touchstart', e => { ty = e.touches[0].clientY; used = free = false; }, { passive: true });
+    on('touchmove', e => {
+      lastT = clock(); coast = 1500; const stop = () => { if (e.cancelable) e.preventDefault(); };
+      if (ride || used) return stop();
+      if (free || e.touches.length > 1) return;
+      const dy = ty - e.touches[0].clientY, way = Math.sign(dy); if (!way) return;
+      const p = ahead(way); if (!p || p.room) { free = true; return; }
+      stop(); if (Math.abs(dy) > 24 && clock() > locked - 500) { used = true; travel(p, way); }
+    }, { passive: false });
+
+    const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
+    on('keydown', e => {
+      let way = KEYS[e.key]; if (!way || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,textarea,select' + (e.key === ' ' ? ',a,button' : ''))) return;
+      if (e.shiftKey) way = -way;
+      const p = ride ? null : ahead(way); if (!ride && (!p || p.room)) return;
+      e.preventDefault(); if (p && clock() > locked - 400) travel(p, way);
+    });
+
+    const land = t => { const d = decks.find(x => x.el === t); if (ride) { ride.kill(); ride = null; } scrollTo(0, t.id === 'top' ? 0 : d ? d.pos(0) : t.getBoundingClientRect().top + scrollY); };
+    window.dhaLand = land;
+    on('click', e => { const a = e.target.closest('a[href^="#"]'), t = a && $(a.getAttribute('href')); if (t) { e.preventDefault(); land(t); } });
+
+    /* HERO: cut the wall into slabs, slam them in, switch the letters on. One scroll splits it open. */
+    const stage = $('.hero-stage'), wall = $('.wall'), count = big ? 5 : 3, W = stage.clientWidth;
+    const slabs = Array.from({ length: count }, (_, i) => {
+      const s = document.createElement('div'); s.className = 'slab'; s.setAttribute('aria-hidden', 'true');
+      s.style.cssText = `left:${i * 100 / count}%;width:${100 / count + .05}%`;
+      s.innerHTML = `<div class="face"><div class="in boards" style="left:-${i * W / count}px;width:${W}px"><div class="rake"></div>${wall.innerHTML.replace(/<(\/?)h1/g, '<$1div')}</div></div>`;
+      const t = $('.in .cast', s); t.style.cssText = 'position:absolute;left:var(--pad);top:' + getComputedStyle($('.cast', wall)).top;
+      const lit = t.cloneNode(true); lit.classList.add('glow'); t.after(lit);
+      [0, 1].forEach(low => { const h = document.createElement('i'); h.className = 'tie'; h.style.left = 'calc(50% - 10px)'; h.style[low ? 'bottom' : 'top'] = low ? '24vh' : (big ? '96px' : '74px'); $('.face', s).append(h); });
+      stage.insertBefore(s, $('.foot')); return s;
+    });
+    wall.classList.add('vh');
+    const faces = slabs.map(s => $('.face', s)), lights = $$('.rake,.glow', stage);
+    const intro = gsap.timeline()
+      .set(lights, { willChange: 'opacity' })
+      .from(faces, { yPercent: i => i % 2 ? 101 : -101, duration: .85, ease: 'power3.in', stagger: { each: .1, from: 'center' } })
+      .fromTo(stage, { y: 12 }, { y: 0, duration: .7, ease: 'elastic.out(1.4,.22)', clearProps: 'transform', immediateRender: false }, '>-.05')
+      .from('.foot', { yPercent: 100, duration: .7, ease: 'expo.out' }, '<')
+      .to(lights, { keyframes: { opacity: [0, .9, .15, .8, .3, 1] }, duration: .75, ease: 'none' }, '<.25')
+      .set(lights, { willChange: 'auto' });
+
+    const split = gsap.timeline({ paused: true })
+      .fromTo('.foot', { y: 0 }, { y: () => $('.foot').offsetHeight + 20, duration: .3, ease: 'power2.in' }, 0)
+      .to(slabs, { yPercent: i => i % 2 ? 108 : -108, duration: 1.15, ease: 'power3.inOut', stagger: { each: .07, from: 'center' } }, .08)
+      .fromTo('.board img', { scale: 1.35 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, .2)
+      .fromTo('.dim', { opacity: .8 }, { opacity: 0, duration: .8, ease: 'none' }, .45)
+      .from('.board p', { yPercent: 110, duration: .4, ease: 'power3.out' }, 1.25);
+    deck('.hero-stage', 2, { gap: .3, tail: .1, play: k => { intro.progress(1); k ? split.timeScale(1).play() : split.timeScale(1.5).reverse(); } });
+    // the 3D set-up is heavy, so it waits for a moment when nothing on screen is moving
+    const calm = new Promise(done => { const look = () => { if (gone) return; intro.isActive() || split.isActive() ? gsap.delayedCall(.15, look) : done(); }; gsap.delayedCall(.3, look); });
+
+    /* THE BUILD: a 3D job site that assembles itself, one step per scroll */
+    const S = startState(), site = $('.build'), steps = $$('.step'), segs = $$('.rail i'); let scene3d, dirty = true;
+    let now = -2;
+    if (webgl) {
+      site.classList.add('live');
+      const words = steps.map(s => SplitText.create($('h3', s), { type: 'words,chars', mask: 'chars' }).chars);
+      const rest = steps.map(s => [$('p', s), $('.recess', s)].filter(Boolean)), say = steps.map(s => $('.say', s));
+      gsap.set('.truth', { autoAlpha: 0 });
+      const show = i => {
+        if (i === now) return; const old = now; now = i;
+        if (steps[old]) { gsap.to(say[old], { yPercent: 101, y: 0, duration: .3, ease: 'power3.in', overwrite: true }); gsap.to(rest[old], { autoAlpha: 0, duration: .2, overwrite: true }); gsap.set(steps[old], { autoAlpha: 0, delay: .5 }); }
+        if (steps[i]) {
+          gsap.killTweensOf(steps[i]); gsap.set(steps[i], { autoAlpha: 1 });
+          gsap.fromTo(say[i], { yPercent: 101, y: 0 }, { yPercent: 0, duration: .55, ease: 'expo.out', delay: .16, overwrite: true });
+          gsap.fromTo(words[i], { yPercent: 115 }, { yPercent: 0, duration: .75, ease: 'expo.out', stagger: .025, delay: .26, overwrite: true });
+          gsap.fromTo(rest[i], { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .4, stagger: .1, overwrite: true });
+        }
+        gsap.to('.truth', { autoAlpha: i === 6 ? 1 : 0, yPercent: i === 6 ? 0 : 110, duration: .4, delay: i === 6 ? .8 : 0, overwrite: true });
+      };
+      const story = storyboard(gsap, S, site, $('.stamp'), $('.real'));
+      const draw = () => {
+        const t = story.time(); dirty = true;
+        let i = STEPS.length - 1; while (i > 0 && t < STEPS[i]) i--;
+        show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], 7.4) - STEPS[k]))));
+      };
+      const play = k => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 4.9, far * 1.6) : clamp(.6, 1.5, -far * .8), ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
+      const job = deck('.build', 6, { tail: .5, play });
+      ScrollTrigger.create({ trigger: site, start: 'top 40%', once: true, onEnter: () => { if (!job.i) play(0); } });
+
+      let prev = 0, avg = 16, seen = 0, calmAt = 0, before = 0, settled = false;
+      const tick = () => {
+        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || now === 6 && story.time() > 8.25) { prev = 0; return; }
+        const t = clock();
+        if (!dirty) { prev = 0; if (t > calmAt) scene3d.apply(true); return; }
+        dirty = false; calmAt = t + 110;
+        if (prev && t - prev < 120) { avg += (t - prev - avg) * .12;
+          // too slow: draw a little softer. If that doesn't help, the browser is holding the frame rate down (battery saver), so go back to sharp
+          if (!settled && ++seen > 24 && avg > 21) { if (before && avg > before * .9) { scene3d.restore(); settled = true; } else { before = avg; scene3d.slower(); } seen = 0; }
+        }
+        prev = t; dirty = scene3d.apply();
+      };
+      gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick));
+      if (big) {
+        const mx = gsap.quickTo(S, 'mx', { duration: 1.2, ease: 'power3', onUpdate: () => { dirty = true; } }), my = gsap.quickTo(S, 'my', { duration: 1.2, ease: 'power3' });
+        on('pointermove', e => { if (here() !== job) return; mx(e.clientX / innerWidth * 2 - 1); my(e.clientY / innerHeight * 2 - 1); });
+      }
+      createScene($('canvas', site), S, { photo: 'img/flag.jpg', logo: '../assets/img/dha/DHA_Logo.png', concrete: 'img/concrete-smooth.jpg', calm })
+        .then(x => { if (gone) return x.dispose(); scene3d = window.scene3d = x; dirty = true; }).catch(e => console.error('3D scene unavailable', e));
+    }
+
+    /* SKYLINES: columns stand up in front of the next section, then settle flat */
+    const heights = [.34, .82, .5, 1, .28, .68, .42, .9];
+    const sky = el => { for (let i = 0; i < (big ? 8 : 5); i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => heights[i] }, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
+    sky($('.services > .sky'));
+    ScrollTrigger.create({ trigger: '.services', start: () => 'top bottom+=' + $('.services > .sky').offsetHeight * .5, onEnter: () => gsap.to('.truth', { autoAlpha: 0, duration: .25, overwrite: true }), onLeaveBack: () => { if (now === 6) gsap.to('.truth', { autoAlpha: 1, yPercent: 0, duration: .25, overwrite: true }); } });
+
+    /* HEADINGS: lines rise out of the slab */
+    $$('.split').forEach(h => { const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
+      gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: h, start: 'top 82%' } }); });
+
+    /* SERVICES: louvres swing open */
+    if (big) gsap.from(fins, { rotationY: -88, duration: 1.3, ease: 'expo.out', stagger: .09, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 78%' } });
+    else fins.forEach(f => gsap.from($('img', f), { scale: 1.3, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: f, start: 'top 85%' } }));
+
+    /* WORK: each scroll glides to the next windows in the wall */
+    if (big) {
+      const track = $('.track'), imgs = $$('.work .recess img'), left = s => $(s).getBoundingClientRect().left - track.getBoundingClientRect().left;
+      const spots = [0, -(left('.w2') - innerWidth * .08), -(track.scrollWidth - document.documentElement.clientWidth)];
+      gsap.set('.gallery', { overflow: 'hidden' });
+      gsap.set(imgs, { xPercent: 5 });
+      const work = deck('.gallery', 3, { tail: .5, play: (k, from) => {
+        gsap.to(track, { x: spots[k], duration: 1.25, ease: 'power3.inOut', overwrite: 'auto' });
+        gsap.to(track, { keyframes: { skewX: [0, k > from ? 3 : -3, 0] }, duration: 1.25, ease: 'none', overwrite: 'auto' });
+        gsap.to(imgs, { xPercent: 5 - k * 5, duration: 1.45, ease: 'power3.inOut', overwrite: 'auto' });
+      } });
+      $$('.work,.track .btn').forEach((a, i) => a.addEventListener('focus', () => { $('.gallery').scrollLeft = 0; if (a.matches(':focus-visible')) work.step([0, 1, 1, 2, 2][i]); }));
+    } else $$('.work').forEach(w => gsap.from($('.recess', w), { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: { trigger: w, start: 'top 80%' } }));
+
+    /* FAMILY: hoist the slab off the photo, then pan from the truck to the scoreboard */
+    sky($('.family > .sky'));
+    const box = $('.hoist'), photo = $('img', box); box.classList.add('pan');
+    gsap.timeline({ scrollTrigger: { trigger: box, start: 'top 45%' } })
+      .to('.lid', { yPercent: -106, duration: 1.5, ease: 'power3.inOut' })
+      .to(photo, { x: () => box.offsetWidth - photo.offsetWidth, duration: 3, ease: 'power2.inOut' }, .7);
+    gsap.from('.story p', { y: 50, autoAlpha: 0, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '.story p', start: 'top 85%' } });
+
+    /* CONTACT: roll the digits */
+    led.p = 0; drawLed();
+    ScrollTrigger.create({ trigger: '.led', start: 'top 72%', once: true, onEnter: rollLed });
+    $('.led').addEventListener('mouseenter', rollLed);
+    gsap.fromTo('.pick label', { color: '#a8a297' }, { keyframes: { color: ['#a8a297', '#ffb58a', '#a8a297'] }, duration: .7, ease: 'none', stagger: .07, clearProps: 'color', scrollTrigger: { trigger: '.pick', start: 'top 80%' } });
+
+    return () => { gone = true; off.forEach(f => f()); if (scene3d) scene3d.dispose(); slabs.forEach(s => s.remove()); $$('.sky').forEach(s => { s.replaceChildren(); s.classList.remove('on'); }); wall.classList.remove('vh'); site.classList.remove('live'); box.classList.remove('pan'); led.p = 1; $('.led').removeEventListener('mouseenter', rollLed); drawLed(); };
+  });
+
+  /* Reduced motion: a still page, with the scoreboard photo under the wall */
+  mm.add('(prefers-reduced-motion:reduce)', () => { const c = $('.wall > .cast'); $('.wall').style.bottom = Math.max(0, $('.hero-stage').offsetHeight - c.offsetTop - c.offsetHeight - 26) + 'px'; return () => { $('.wall').style.bottom = ''; }; });
+
+  ScrollTrigger.refresh();
+  const mark = location.hash.length > 1 && $(location.hash);
+  if (back) scrollTo(0, back * ScrollTrigger.maxScroll(window)); else if (mark) (window.dhaLand || (t => t.scrollIntoView()))(mark);
+
+  let last = innerWidth;
+  addEventListener('resize', () => { drawLed(); if (innerWidth !== last) { last = innerWidth; clearTimeout(window._r); window._r = setTimeout(() => { location.reload(); }, 400); } });
+});
+</script>
+</body>
+</html>
