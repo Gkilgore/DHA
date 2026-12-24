@@ -1,6 +1,7 @@
 // The homepage. Needs GSAP, ScrollTrigger and SplitText; without them the page is still readable.
 import { createScene, storyboard, startState, STEPS, STOPS } from 'build-scene';
 import { setUpForm } from 'quote-form';
+import { gestures } from 'gesture';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 history.scrollRestoration = 'manual';
 const spot = { get: () => { try { return +sessionStorage.dhaSpot || 0; } catch { return 0; } }, set: v => { try { sessionStorage.dhaSpot = v; } catch { /* private mode */ } } };
@@ -67,7 +68,7 @@ document.fonts.ready.then(() => {
     /* ONE SCROLL, ONE STEP. The page is a list of places: every step of a "deck" (a pinned section with stops) and
        the top of every other section. A wheel flick, swipe or arrow key goes to the next place. Sections taller than
        the screen scroll normally until their edge. Dragging the scrollbar works too: every place has a real position. */
-    const decks = []; let gone = false, locked = 0, lastT = 0, lastSize = 0, coast = 180, ride = null, spill = false;
+    const decks = []; let gone = false, locked = 0, lastT = 0, coast = 180, ride = null;
     const clock = () => performance.now();
     function deck(trigger, n, { gap = .35, tail = 0, play }) {
       const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * innerHeight,
@@ -78,7 +79,7 @@ document.fonts.ready.then(() => {
         onUpdate: t => {
           const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * innerHeight)));
           if (k === d.i) return;
-          if (!ride && clock() < locked && clock() - lastT < coast) { if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
+          if (!ride && clock() - lastT < coast) { if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
         },
         onLeave: () => d.go(n - 1, 0), onLeaveBack: () => d.go(0, 0) });
       decks.push(d); return d;
@@ -104,28 +105,30 @@ document.fonts.ready.then(() => {
     }
     function travel(p, way) {
       const d = here(); if (d && p.d === d) return d.step(p.k);
-      const at = { y: scrollY }, to = way > 0 ? p.y : endOf(p); spill = true;
+      const at = { y: scrollY }, to = way > 0 ? p.y : endOf(p);
       ride = gsap.to(at, { y: to, duration: clamp(.75, 1.45, .45 + Math.abs(to - at.y) / innerHeight * .6), ease: 'power2.inOut',
-        onUpdate: () => { scrollTo(0, at.y); ScrollTrigger.update(); }, onComplete: () => { ride = null; locked = clock() + 80; } });
+        onUpdate: () => { scrollTo(0, at.y); ScrollTrigger.update(); }, onComplete: () => { ride = null; locked = clock() + 250; } });
     }
     off.push(() => ride && ride.kill());
 
+    // spent: this scroll action has already moved the page a step. Its glide can be long, and must not move it again
+    const isNew = gestures(); let spent = '';
     on('wheel', e => {
       if (e.ctrlKey || !e.deltaY) return;
-      const t = clock(), size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), way = Math.sign(e.deltaY);
-      // a trackpad keeps coasting after the fingers lift: shrinking deltas are the same flick, not a new one
-      const fresh = t - lastT > 180 || (size >= 40 ? size >= lastSize : size > lastSize * 1.5 + 2);
-      lastT = t; lastSize = size; coast = 180;
+      const delta = e.deltaY * (e.deltaMode ? 30 : 1), size = Math.abs(delta), way = Math.sign(delta), t = clock();
+      if (isNew(e.timeStamp, delta)) spent = '';
+      lastT = t; coast = 300;
       const stop = () => { if (e.cancelable) e.preventDefault(); };
-      if (ride) return stop();
+      if (ride) { spent = 'step'; return stop(); }
       const p = ahead(way); if (!p) return;
       if (p.room) {
-        if (spill && !fresh) return stop(); // what is left of the flick that brought us here
-        spill = false; if (size >= p.room) { stop(); scrollTo(0, scrollY + way * p.room); locked = t + 300; }
+        if (spent === 'step') return stop(); // what is left of the flick that brought us here
+        spent = 'scroll'; if (size >= p.room) { stop(); scrollTo(0, scrollY + way * p.room); }
         return;
       }
       stop(); const d = here();
-      if (fresh && t > locked) travel(p, way); else if (d && Math.abs(scrollY - d.pos(d.i)) > 1) scrollTo(0, d.pos(d.i));
+      if (!spent && t > locked) { spent = 'step'; travel(p, way); return; }
+      spent ||= 'step'; if (d && Math.abs(scrollY - d.pos(d.i)) > 1) scrollTo(0, d.pos(d.i));
     }, { passive: false });
 
     let ty = 0, used = false, free = false;
@@ -141,7 +144,7 @@ document.fonts.ready.then(() => {
 
     const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
     on('keydown', e => {
-      let way = KEYS[e.key]; if (!way || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,textarea,select' + (e.key === ' ' ? ',a,button' : ''))) return;
+      let way = KEYS[e.key]; if (!way || e.repeat && here() && (e.preventDefault(), true) || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input,textarea,select' + (e.key === ' ' ? ',a,button' : ''))) return;
       if (e.shiftKey) way = -way;
       const p = ride ? null : ahead(way); if (!ride && (!p || p.room)) return;
       e.preventDefault(); if (p && clock() > locked - 400) travel(p, way);

@@ -98,7 +98,7 @@ const business = { '@type': 'LocalBusiness', '@id': `${site.origin}/#business`, 
 
 /* ---- pages ---- */
 function homePage() {
-  const imports = { imports: { 'build-scene': './' + ver('assets/js/build-scene.js'), 'quote-form': './' + ver('assets/js/form.js') } };
+  const imports = { imports: { 'build-scene': './' + ver('assets/js/build-scene.js'), 'quote-form': './' + ver('assets/js/form.js'), gesture: './' + ver('assets/js/gesture.js') } };
   const body = read('src/home.html').trim().replace(/\{\{img ([^|}]+)\|([^|}]*)\|([^|}]+)\|(\w+)\}\}/g, (_, src, alt, at, how) => img([src, alt.replace(/&amp;/g, '&')], { sizes: at, eager: how === 'eager' }));
   return layout({ file: 'index.html', home: true, share: 'assets/img/site/union-wide.jpg', body,
     title: 'DHA Contracting | Nationwide Scoreboard & LED Display Installers',
