@@ -137,7 +137,7 @@ document.fonts.ready.then(() => {
       lastT = clock(); coast = 1500; const stop = () => { if (e.cancelable) e.preventDefault(); };
       if (ride || used) return stop();
       if (free || e.touches.length > 1) return;
-      const dy = ty - e.touches[0].clientY, way = Math.sign(dy); if (!way) return;
+      const dy = ty - e.touches[0].clientY, way = Math.sign(dy); if (!way) { if (here()) stop(); return; } // a swipe that starts out sideways
       const p = ahead(way); if (!p || p.room) { free = true; return; }
       stop(); if (Math.abs(dy) > 24 && clock() > locked - 500) { used = true; travel(p, way); }
     }, { passive: false });

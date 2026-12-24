@@ -356,10 +356,10 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
     screenMat.uniforms.on.value = S.on; screenMat.uniforms.soft.value = S.push;
     hemi.intensity = lerp(1.7, .2, S.night); key.intensity = lerp(3, .22, S.night); glow.intensity = S.on * 150 * S.night; scene.environmentIntensity = lerp(.75, .06, S.night); sky.material.uniforms.n.value = S.night; scene.fog.color.copy(fogDay).lerp(fogNight, S.night);
 
-    const a = W / H, tan = LENS, jig = S.shake * .16, { far, tx, ty, tz, k } = viewpoint(S, a); let { px, py, pz } = viewpoint(S, a);
+    const a = W / H, tan = LENS, jig = S.shake * .12, { far, tx, ty, tz, k } = viewpoint(S, a); let { px, py, pz } = viewpoint(S, a);
     const d = Math.min(SH / 2 / tan, SW / 2 / (tan * a)) * .985, sz = HOME.z + .3;
     px = lerp(px, 0, k); py = lerp(py, HOME.y, k); pz = lerp(pz, sz + d, k);
-    camera.position.set(px + Math.sin(S.shake * 31) * jig, py + Math.cos(S.shake * 27) * jig, pz);
+    camera.position.set(px, py + Math.sin(S.shake * 27) * jig, pz); // a thud goes up and down, never sideways
     camera.lookAt(lerp(tx, 0, k), lerp(ty, HOME.y, k), lerp(tz, sz, k));
     const wide = a > 1.05; camera.setViewOffset(W, H, wide ? -.14 * W * S.fit : 0, wide ? 0 : .13 * H * S.fit, W, H);
     scene.fog.near = 45 * far; scene.fog.far = 150 * far;
