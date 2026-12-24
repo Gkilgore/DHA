@@ -5,7 +5,7 @@ export const startState = () => ({
   px: 0, py: 37, pz: -.2, tx: 0, ty: 0, tz: -1.2, // camera position and target
   fit: 1, push: 0, shake: 0, night: 0,
   draw: 0, pick: 0, lines: 1, dig: 0, rebar: 0, p0: 0, p1: 0, p2: 0,
-  stream: 0, streamEnd: 0, pourX: 0, pour: 0, hang: 0, swing: 0, release: 0, wire: 0, on: 0, mx: 0, my: 0,
+  stream: 0, streamEnd: 0, pourX: 0, pour: 0, hang: 0, swing: 0, release: 0, wire: 0, on: 0,
 });
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -179,7 +179,7 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
 
     const a = W / H, far = lerp(1, Math.max(1, 1.02 / a), S.fit), jig = S.shake * .16;
     const tx = S.tx, ty = S.ty, tz = S.tz;
-    let px = tx + (S.px - tx) * far + S.mx * 1.1, py = ty + (S.py - ty) * far - S.my * .6, pz = tz + (S.pz - tz) * far;
+    let px = tx + (S.px - tx) * far, py = ty + (S.py - ty) * far, pz = tz + (S.pz - tz) * far;
     const tan = Math.tan(35 * Math.PI / 360), d = Math.min(SH / 2 / tan, SW / 2 / (tan * a)) * .985, sz = HOME.z + .3, k = S.push;
     px = lerp(px, 0, k); py = lerp(py, HOME.y, k); pz = lerp(pz, sz + d, k);
     camera.position.set(px + Math.sin(S.shake * 31) * jig, py + Math.cos(S.shake * 27) * jig, pz);

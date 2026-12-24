@@ -120,3 +120,5 @@ None of these stop the build. Each just keeps its item off the site until answer
 - Photos in the homepage animation carry no job names.
 - The quote form fits one screen on desktop and phones, errors included.
 - The About section describes the company, not the people.
+- The welcome wall opens straight onto the job site; there is no silent photo stop, and the last photo keeps its caption.
+- The 3D scene does not react to the mouse.
