@@ -102,7 +102,7 @@ function homePage() {
   const body = read('src/home.html').trim().replace(/\{\{img ([^|}]+)\|([^|}]*)\|([^|}]+)\|(\w+)\}\}/g, (_, src, alt, at, how) => img([src, alt.replace(/&amp;/g, '&')], { sizes: at, eager: how === 'eager' }));
   return layout({ file: 'index.html', home: true, share: 'assets/img/site/union-wide.jpg', body,
     title: 'DHA Contracting | Nationwide Scoreboard & LED Display Installers',
-    desc: 'DHA Contracting installs scoreboards, videoboards, message centers, stadium lights and steel structures in all 50 states. Based in Mahwah, NJ.',
+    desc: 'DHA Contracting installs scoreboards, videoboards, message centers and steel structures in all 50 states. Based in Mahwah, NJ.',
     head: `<link rel="stylesheet" href="${ver('assets/css/home.css')}">\n<script type="importmap">${JSON.stringify(imports)}</script>\n`,
     scripts: `${['gsap', 'ScrollTrigger', 'SplitText'].map(x => `<script defer src="${ver(`assets/vendor/gsap/${x}.min.js`)}"></script>\n`).join('')}<script type="module" src="${ver('assets/js/home.js')}"></script>\n`,
     ld: { '@context': 'https://schema.org', ...business, image: `${site.origin}/assets/img/dha/DHA_Logo.png`, url: `${site.origin}/`, telephone: '+1-845-826-5862', email: site.email, foundingDate: '2019',
