@@ -1,5 +1,5 @@
 // The homepage. Needs GSAP, ScrollTrigger and SplitText; without them the page is still readable.
-import { createScene, storyboard, startState, STEPS, STOPS } from 'build-scene';
+import { createScene, storyboard, startState, STEPS, PUSH, PHOTO, STOPS } from 'build-scene';
 import { setUpForm } from 'quote-form';
 import { gestures } from 'gesture';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -206,16 +206,16 @@ document.fonts.ready.then(() => {
       const draw = () => {
         const t = story.time(); dirty = true;
         let i = STEPS.length - 1; while (i > 0 && t < STEPS[i]) i--;
-        show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], 7.4) - STEPS[k]))));
+        show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], PUSH) - STEPS[k]))));
       };
-      const play = (k, wait) => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 4.9, far * 1.6) : clamp(.6, 1.5, -far * .8), delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
+      const play = (k, wait) => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 6.2, far * 2) : clamp(.6, 1.5, -far * .8), delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
       // stop 0 is the welcome wall; stops 1 to 6 are the steps of the job
       closed = () => { gsap.killTweensOf(story); story.time(0); draw(); show(-1); };
       deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) return wallOpen(false); if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
 
       let prev = 0, avg = 16, seen = 0, calmAt = 0, before = 0, settled = false;
       const tick = () => {
-        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || story.time() > 8.25) { prev = 0; return; }
+        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || story.time() > PHOTO) { prev = 0; return; }
         const t = clock();
         if (!dirty) { prev = 0; if (t > calmAt) scene3d.apply(true); return; }
         dirty = false; calmAt = t + 110;
@@ -227,7 +227,7 @@ document.fonts.ready.then(() => {
       };
       gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick));
       createScene($('canvas', site), S, { photo: 'assets/img/site/flag.jpg', logo: 'assets/img/dha/DHA_Logo.png', concrete: 'assets/img/site/concrete-smooth.jpg', calm })
-        .then(x => { if (gone) return x.dispose(); scene3d = x; dirty = true; }).catch(e => console.error('3D scene unavailable', e));
+        .then(x => { if (gone) return x.dispose(); scene3d = x; dirty = true; $('canvas', site).classList.add('ready'); }).catch(e => console.error('3D scene unavailable', e));
     }
 
     /* SKYLINES: columns stand up in front of the next section, then settle flat */

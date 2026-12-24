@@ -33,7 +33,8 @@
 .build canvas,.stamp,.rail,.night{display:none}
 .live{height:100vh;height:100svh;overflow:hidden;--night:0}
 .live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
-.live canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.live canvas{opacity:0;transition:opacity .4s;display:block;position:absolute;inset:0;width:100%;height:100%}
+.live canvas.ready{opacity:.999} /* just under 1: at 1, Chrome can leave out a strip of the picture when a solid bar covers its bottom edge */
 .live .steps{z-index:1;display:block;padding:0;position:absolute;inset:0;pointer-events:none}
 .live .step{position:absolute;inset:0;visibility:hidden}
 .live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
