@@ -86,10 +86,9 @@ The notes below describe the previous version of the site.
 ## PR 8: Blog Section Implementation (Completed)
 - Created blog.html as the main blog listing page with sidebar navigation.
 - Added "Blog" link to main navigation across all pages.
-- Created three initial blog posts:
+- Created two initial blog posts:
   - "Advancements in Scoreboard Technology: What Schools Need to Know"
   - "Essential Maintenance Tips for LED Videoboards"
-  - "Case Study: Mount St. Mary Academy Scoreboard Upgrade"
 - Implemented proper SEO meta tags, structured data, and canonical URLs for all blog pages.
 - Added blog directory structure for organized content management.
 - Updated footer links to include blog navigation.

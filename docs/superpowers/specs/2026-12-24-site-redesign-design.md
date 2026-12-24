@@ -108,6 +108,7 @@ None of these stop the build. Each just keeps its item off the site until answer
 
 - Greg approved the brutalist mockup and asked for the rest. All 22 pages are built in that look. Where the plan describes the old look (colors, fonts, hero headline, GLightbox), the approved mockup wins.
 - About lives on the homepage, so there is no separate about.html.
-- The Mount St. Mary article and `portfolio_JOBNAME.html` are not linked and redirect in `.htaccess`. Their files, and the old theme files, are still in the repo until Greg says to delete them.
+- Greg confirmed the Mount St. Mary case study was not a real job, so it is deleted. Its address redirects to `blog.html`.
+- `portfolio_JOBNAME.html` is not linked and redirects in `.htaccess`. Its file, and the old theme files, are still in the repo until Greg says to delete them.
 - "Organization" is a required field, because `contact.php` rejects requests without it.
 - Stadium lights has no photo gallery: the old page's photos are stock photos, not DHA jobs.
