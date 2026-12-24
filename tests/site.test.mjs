@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, '..'), all = pages();
 const each = fn => { for (const [f, html] of all) fn(html, f); };
 
 test('every current address is still a page', () => {
-  assert.equal(services.length, 8); assert.equal(projects.length, 9);
+  assert.equal(services.length, 7); assert.equal(projects.length, 9);
   const old = fs.readdirSync(path.join(root, 'portfolio_Sites')).filter(f => !f.includes('JOBNAME'));
   for (const f of old) assert.ok(all.has(`portfolio_Sites/${f}`), f);
 });
@@ -29,6 +29,7 @@ test('one h1, a title, a description, an address and the ads tag on every page',
   const t = [...all.values()].map(h => h.match(/<title>(.*?)<\/title>/)[1]); assert.equal(new Set(t).size, t.length);
 });
 test('wording the site should never use again', () => each((html, f) => assert.doesNotMatch(html, /northeast|vision|to life|seamless|state-of-the-art|elevate|cutting-edge|thrilled|solutions|decades|still standing|installed right/i, f)));
+test('the site never offers lighting: DHA does not install it', () => each((html, f) => assert.doesNotMatch(html, /lighting|stadium lights|floodlight|NGU|Service-details_Lights/i, f)));
 test('facts stay with the right project', () => { const h = all.get('portfolio_Sites/portfolio_Harrisville_VB.html'); assert.doesNotMatch(h, /Cape May|2023/); });
 test('all 120 archive photos are on the projects page', () => assert.equal(all.get('portfolio.html').match(/data-type="filter-/g).length, 120));
 test('photo names never collide', () => { const s = usedImages().map(slug); assert.equal(new Set(s).size, s.length); });

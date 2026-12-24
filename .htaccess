@@ -9,6 +9,7 @@ SetEnv RECAPTCHA_SECRET_KEY "6LfSB4IsAAAAAADpVpcTeF60PycoL2rJhigKrYhb"
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule ^portfolio_Sites/portfolio_JOBNAME\.html$ /portfolio_Sites/portfolio_MtOliveVB.html [R=301,L]
+RewriteRule ^Service-details_Lights\.html$ /index.html#services [R=301,NE,L]
 RewriteRule ^blog/case-study-mount-st-mary\.html$ /blog.html [R=301,L]
 RewriteRule ^(src|scripts|tests|docs|mockups|node_modules)(/|$) - [R=404,L]
 RewriteRule ^(package(-lock)?\.json|Readme\.txt|[^/]+\.md)$ - [R=404,L]

@@ -94,18 +94,6 @@ export const services = [
     photos: [[D + 'Other/6.jpg', 'Cape May / Lewes Ferry toll booth displays'], [D + 'Other/5.jpg', 'Nevco shot clock reading 90'], [D + 'Other/4.jpg', 'End-of-period lights around a backboard'], [D + 'Other/3.jpg', 'Nevco locker room clock'], [D + 'Other/2.jpg', 'Outdoor shot clock on a blue building']],
     related: ['CapeMayFerry', 'Wagner_CLOCK'] },
 
-  { file: 'Service-details_Lights.html', name: 'Stadium lights', select: 'Stadium Lights',
-    title: 'Stadium & Sports Lighting Installation | DHA Contracting', type: 'Sports lighting design and installation',
-    desc: 'Design, install, and aim efficient LED sports lighting systems with photometric planning and turnkey commissioning.',
-    intro: 'We install LED sports lighting made by our partner, NGU Sports Lighting.',
-    hero: [D + 'Lights/1.jpg', 'Football stadium lit up at night'],
-    lines: [
-      ['LED fixtures', 'They use less electricity than older stadium lights.'],
-      ['Layout', 'Each system is designed for the facility it goes in.'],
-      ['Installation', 'We install the lights and support them afterward.'],
-    ],
-    photos: [], related: [] },
-
   { file: 'Service-details_Rental.html', name: 'Rentals', heading: 'Scoreboard rentals', select: 'Scoreboard Rentals', unlisted: true,
     title: 'Scoreboard Rentals for Events | DHA Contracting', type: 'Temporary scoreboard rentals',
     desc: 'Short-term scoreboard rentals with delivery, setup, and on-site support for tournaments, graduations, and special events.',

@@ -112,3 +112,11 @@ None of these stop the build. Each just keeps its item off the site until answer
 - `portfolio_JOBNAME.html` is not linked and redirects in `.htaccess`. Its file, and the old theme files, are still in the repo until Greg says to delete them.
 - "Organization" is a required field, because `contact.php` rejects requests without it.
 - Stadium lights has no photo gallery: the old page's photos are stock photos, not DHA jobs.
+
+## Changes after launch, 2026-12-24
+
+- DHA does not install lighting. The service page, form option and every mention are gone; the old address redirects to the services section.
+- The opening shows the DHA logo as the lit sign, a welcome and an invitation to scroll.
+- Photos in the homepage animation carry no job names.
+- The quote form fits one screen on desktop and phones, errors included.
+- The About section describes the company, not the people.

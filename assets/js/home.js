@@ -8,15 +8,15 @@ const spot = { get: () => { try { return +sessionStorage.dhaSpot || 0; } catch {
 const nav = performance.getEntriesByType('navigation')[0], back = nav && nav.type !== 'navigate' ? spot.get() : 0;
 addEventListener('pagehide', () => { spot.set(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)); });
 const form = $('form'); setUpForm(form);
+// the phone's Call / Get a quote bar steps aside while the form is on screen
+new IntersectionObserver(([e]) => $('.callbar').classList.toggle('away', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe($('.contact'));
 
-/* Stretch each headline line to one shared width, so it reads as a single block */
+/* The logo is as big as the space above the welcome allows; the line under it runs the full width */
 function fit() {
-  const h = $('.wall > .cast'), stage = $('.hero-stage'), w = stage.clientWidth - 2 * parseFloat(getComputedStyle(h).left);
-  const parts = $$(matchMedia('(max-width:800px)').matches ? '.bit' : '.line', h);
-  $$('.bit,.line', h).forEach(l => l.style.fontSize = '');
-  parts.forEach(l => { l.style.fontSize = '100px'; l.style.fontSize = (100 * w / l.getBoundingClientRect().width) + 'px'; });
-  const room = stage.offsetHeight - parseFloat(getComputedStyle(h).top) - $('.foot').offsetHeight - 16, k = room / h.offsetHeight;
-  if (k < 1) parts.forEach(l => l.style.fontSize = parseFloat(l.style.fontSize) * k + 'px');
+  const h = $('.wall > .cast'), stage = $('.hero-stage'), mark = $('.mark', h), sub = $('.sub', h), phone = matchMedia('(max-width:800px)').matches;
+  const left = parseFloat(getComputedStyle(h).left), w = stage.clientWidth - 2 * left, room = stage.offsetHeight - parseFloat(getComputedStyle(h).top) - $('.foot').offsetHeight - 24;
+  sub.style.fontSize = '100px'; sub.style.fontSize = Math.min(100 * w / sub.getBoundingClientRect().width, room * (phone ? .16 : .2)) + 'px';
+  mark.style.width = Math.max(120, Math.min(w, (room - sub.offsetHeight - parseFloat(getComputedStyle(sub).marginTop)) * mark.viewBox.baseVal.width / mark.viewBox.baseVal.height)) + 'px';
 }
 
 /* LED phone number, drawn dot by dot like a real board */
@@ -165,7 +165,7 @@ document.fonts.ready.then(() => {
       [0, 1].forEach(low => { const h = document.createElement('i'); h.className = 'tie'; h.style.left = 'calc(50% - 10px)'; h.style[low ? 'bottom' : 'top'] = low ? '24vh' : (big ? '96px' : '74px'); $('.face', s).append(h); });
       stage.insertBefore(s, $('.foot')); return s;
     });
-    wall.classList.add('vh');
+    wall.classList.add('vh'); document.body.classList.add('opening');
     const faces = slabs.map(s => $('.face', s)), lights = $$('.rake,.glow', stage);
     const intro = gsap.timeline()
       .set(lights, { willChange: 'opacity' })
@@ -179,9 +179,8 @@ document.fonts.ready.then(() => {
       .fromTo('.foot', { y: 0 }, { y: () => $('.foot').offsetHeight + 20, duration: .3, ease: 'power2.in' }, 0)
       .to(slabs, { yPercent: i => i % 2 ? 108 : -108, duration: 1.15, ease: 'power3.inOut', stagger: { each: .07, from: 'center' } }, .08)
       .fromTo('.board img', { scale: 1.35 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, .2)
-      .fromTo('.dim', { opacity: .8 }, { opacity: 0, duration: .8, ease: 'none' }, .45)
-      .from('.board p', { yPercent: 110, duration: .4, ease: 'power3.out' }, 1.25);
-    deck('.hero-stage', 2, { gap: .3, tail: .1, play: k => { intro.progress(1); k ? split.timeScale(1).play() : split.timeScale(1.5).reverse(); } });
+      .fromTo('.dim', { opacity: .8 }, { opacity: 0, duration: .8, ease: 'none' }, .45);
+    deck('.hero-stage', 2, { gap: .3, tail: .1, play: k => { document.body.classList.toggle('opening', !k); intro.progress(1); k ? split.timeScale(1).play() : split.timeScale(1.5).reverse(); } });
     // the 3D set-up is heavy, so it waits for a moment when nothing on screen is moving
     const calm = new Promise(done => { const look = () => { if (gone) return; intro.isActive() || split.isActive() ? gsap.delayedCall(.15, look) : done(); }; gsap.delayedCall(.3, look); });
 
@@ -192,7 +191,6 @@ document.fonts.ready.then(() => {
       site.classList.add('live');
       const words = steps.map(s => SplitText.create($('h3', s), { type: 'words,chars', mask: 'chars' }).chars);
       const rest = steps.map(s => [$('p', s), $('.recess', s)].filter(Boolean)), say = steps.map(s => $('.say', s));
-      gsap.set('.truth', { autoAlpha: 0 });
       const show = i => {
         if (i === now) return; const old = now; now = i;
         if (steps[old]) { gsap.to(say[old], { yPercent: 101, y: 0, duration: .3, ease: 'power3.in', overwrite: true }); gsap.to(rest[old], { autoAlpha: 0, duration: .2, overwrite: true }); gsap.set(steps[old], { autoAlpha: 0, delay: .5 }); }
@@ -202,7 +200,6 @@ document.fonts.ready.then(() => {
           gsap.fromTo(words[i], { yPercent: 115 }, { yPercent: 0, duration: .75, ease: 'expo.out', stagger: .025, delay: .26, overwrite: true });
           gsap.fromTo(rest[i], { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .4, stagger: .1, overwrite: true });
         }
-        gsap.to('.truth', { autoAlpha: i === 6 ? 1 : 0, yPercent: i === 6 ? 0 : 110, duration: .4, delay: i === 6 ? .8 : 0, overwrite: true });
       };
       const story = storyboard(gsap, S, site, $('.stamp'), $('.real'));
       const draw = () => {
@@ -239,7 +236,6 @@ document.fonts.ready.then(() => {
     const heights = [.34, .82, .5, 1, .28, .68, .42, .9];
     const sky = el => { for (let i = 0; i < (big ? 8 : 5); i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => heights[i] }, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
     sky($('.services > .sky'));
-    ScrollTrigger.create({ trigger: '.services', start: () => 'top bottom+=' + $('.services > .sky').offsetHeight * .5, onEnter: () => gsap.to('.truth', { autoAlpha: 0, duration: .25, overwrite: true }), onLeaveBack: () => { if (now === 6) gsap.to('.truth', { autoAlpha: 1, yPercent: 0, duration: .25, overwrite: true }); } });
 
     /* HEADINGS: lines rise out of the slab */
     $$('.split').forEach(h => { const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
@@ -277,7 +273,7 @@ document.fonts.ready.then(() => {
     $('.led').addEventListener('mouseenter', rollLed);
     gsap.fromTo('.pick label', { color: '#a8a297' }, { keyframes: { color: ['#a8a297', '#ffb58a', '#a8a297'] }, duration: .7, ease: 'none', stagger: .07, clearProps: 'color', scrollTrigger: { trigger: '.pick', start: 'top 80%' } });
 
-    return () => { gone = true; off.forEach(f => f()); if (scene3d) scene3d.dispose(); slabs.forEach(s => s.remove()); $$('.sky').forEach(s => { s.replaceChildren(); s.classList.remove('on'); }); wall.classList.remove('vh'); site.classList.remove('live'); box.classList.remove('pan'); led.p = 1; $('.led').removeEventListener('mouseenter', rollLed); drawLed(); };
+    return () => { gone = true; off.forEach(f => f()); if (scene3d) scene3d.dispose(); slabs.forEach(s => s.remove()); $$('.sky').forEach(s => { s.replaceChildren(); s.classList.remove('on'); }); wall.classList.remove('vh'); document.body.classList.remove('opening'); site.classList.remove('live'); box.classList.remove('pan'); led.p = 1; $('.led').removeEventListener('mouseenter', rollLed); drawLed(); };
   });
 
   /* Reduced motion: a still page, with the scoreboard photo under the wall */
