@@ -88,9 +88,9 @@ document.fonts.ready.then(() => {
 
     let places = [];
     const chart = () => {
-      const flat = (big ? ['.services', '.family', '.contact'] : ['.services']).map(q => {
+      const flat = [...(webgl ? [] : ['.hero-stage', '.build']), '.services', ...(big ? ['.family', '.contact'] : [])].map(q => {
         const r = $(q).getBoundingClientRect(), y = Math.round(r.top + scrollY), over = r.height - innerHeight;
-        return { y, last: q === '.contact' || !big, end: over > 24 ? y + over : y };
+        return { y, last: q === (big ? '.contact' : '.services'), end: over > 24 ? y + over : y };
       });
       places = decks.flatMap(d => Array.from({ length: d.n }, (_, k) => ({ y: d.pos(k), end: d.pos(k), d, k }))).concat(flat).sort((a, b) => a.y - b.y);
     };
@@ -150,7 +150,7 @@ document.fonts.ready.then(() => {
       e.preventDefault(); if (p && clock() > locked - 400) travel(p, way);
     });
 
-    const land = t => { const d = decks.find(x => x.el === t); if (ride) { ride.kill(); ride = null; } scrollTo(0, t.id === 'top' ? 0 : d ? d.pos(0) : t.getBoundingClientRect().top + scrollY); };
+    const land = t => { const d = decks.find(x => x.el === t); if (ride) { ride.kill(); ride = null; } scrollTo(0, t.id === 'top' ? 0 : d ? d.pos(1) : t.getBoundingClientRect().top + scrollY); };
     window.dhaLand = land;
     on('click', e => { const a = e.target.closest('a[href^="#"]'), t = a && $(a.getAttribute('href')); if (t) { e.preventDefault(); land(t); } });
 
@@ -175,12 +175,12 @@ document.fonts.ready.then(() => {
       .to(lights, { keyframes: { opacity: [0, .9, .15, .8, .3, 1] }, duration: .75, ease: 'none' }, '<.25')
       .set(lights, { willChange: 'auto' });
 
-    const split = gsap.timeline({ paused: true })
+    // the wall splits straight open onto the job site. Once it is out of the way its links can't be tabbed to
+    const split = gsap.timeline({ paused: true, onComplete: () => gsap.set(stage, { autoAlpha: 0 }), onReverseComplete: () => closed() })
       .fromTo('.foot', { y: 0 }, { y: () => $('.foot').offsetHeight + 20, duration: .3, ease: 'power2.in' }, 0)
-      .to(slabs, { yPercent: i => i % 2 ? 108 : -108, duration: 1.15, ease: 'power3.inOut', stagger: { each: .07, from: 'center' } }, .08)
-      .fromTo('.board img', { scale: 1.35 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, .2)
-      .fromTo('.dim', { opacity: .8 }, { opacity: 0, duration: .8, ease: 'none' }, .45);
-    deck('.hero-stage', 2, { gap: .3, tail: .1, play: k => { document.body.classList.toggle('opening', !k); intro.progress(1); k ? split.timeScale(1).play() : split.timeScale(1.5).reverse(); } });
+      .to(slabs, { yPercent: i => i % 2 ? 108 : -108, duration: 1.15, ease: 'power3.inOut', stagger: { each: .07, from: 'center' } }, .08);
+    let closed = () => {};
+    const wallOpen = open => { document.body.classList.toggle('opening', !open); intro.progress(1); if (open) split.timeScale(1).play(); else { gsap.set(stage, { autoAlpha: 1 }); split.timeScale(1.5).reverse(); } };
     // the 3D set-up is heavy, so it waits for a moment when nothing on screen is moving
     const calm = new Promise(done => { const look = () => { if (gone) return; intro.isActive() || split.isActive() ? gsap.delayedCall(.15, look) : done(); }; gsap.delayedCall(.3, look); });
 
@@ -188,10 +188,11 @@ document.fonts.ready.then(() => {
     const S = startState(), site = $('.build'), steps = $$('.step'), segs = $$('.rail i'); let scene3d, dirty = true;
     let now = -2;
     if (webgl) {
-      site.classList.add('live');
+      site.classList.add('live'); site.append(stage);
       const words = steps.map(s => SplitText.create($('h3', s), { type: 'words,chars', mask: 'chars' }).chars);
       const rest = steps.map(s => [$('p', s), $('.recess', s)].filter(Boolean)), say = steps.map(s => $('.say', s));
       const show = i => {
+        i = Math.min(i, steps.length - 1); // the last step's words stay up over the finished photo
         if (i === now) return; const old = now; now = i;
         if (steps[old]) { gsap.to(say[old], { yPercent: 101, y: 0, duration: .3, ease: 'power3.in', overwrite: true }); gsap.to(rest[old], { autoAlpha: 0, duration: .2, overwrite: true }); gsap.set(steps[old], { autoAlpha: 0, delay: .5 }); }
         if (steps[i]) {
@@ -207,13 +208,14 @@ document.fonts.ready.then(() => {
         let i = STEPS.length - 1; while (i > 0 && t < STEPS[i]) i--;
         show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], 7.4) - STEPS[k]))));
       };
-      const play = k => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 4.9, far * 1.6) : clamp(.6, 1.5, -far * .8), ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
-      const job = deck('.build', 6, { tail: .5, play });
-      ScrollTrigger.create({ trigger: site, start: 'top 40%', once: true, onEnter: () => { if (!job.i) play(0); } });
+      const play = (k, wait) => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 4.9, far * 1.6) : clamp(.6, 1.5, -far * .8), delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
+      // stop 0 is the welcome wall; stops 1 to 6 are the steps of the job
+      closed = () => { gsap.killTweensOf(story); story.time(0); draw(); show(-1); };
+      deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) return wallOpen(false); if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
 
       let prev = 0, avg = 16, seen = 0, calmAt = 0, before = 0, settled = false;
       const tick = () => {
-        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || now === 6 && story.time() > 8.25) { prev = 0; return; }
+        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || story.time() > 8.25) { prev = 0; return; }
         const t = clock();
         if (!dirty) { prev = 0; if (t > calmAt) scene3d.apply(true); return; }
         dirty = false; calmAt = t + 110;
@@ -224,10 +226,6 @@ document.fonts.ready.then(() => {
         prev = t; dirty = scene3d.apply();
       };
       gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick));
-      if (big) {
-        const mx = gsap.quickTo(S, 'mx', { duration: 1.2, ease: 'power3', onUpdate: () => { dirty = true; } }), my = gsap.quickTo(S, 'my', { duration: 1.2, ease: 'power3' });
-        on('pointermove', e => { if (here() !== job) return; mx(e.clientX / innerWidth * 2 - 1); my(e.clientY / innerHeight * 2 - 1); });
-      }
       createScene($('canvas', site), S, { photo: 'assets/img/site/flag.jpg', logo: 'assets/img/dha/DHA_Logo.png', concrete: 'assets/img/site/concrete-smooth.jpg', calm })
         .then(x => { if (gone) return x.dispose(); scene3d = x; dirty = true; }).catch(e => console.error('3D scene unavailable', e));
     }
@@ -273,11 +271,8 @@ document.fonts.ready.then(() => {
     $('.led').addEventListener('mouseenter', rollLed);
     gsap.fromTo('.pick label', { color: '#a8a297' }, { keyframes: { color: ['#a8a297', '#ffb58a', '#a8a297'] }, duration: .7, ease: 'none', stagger: .07, clearProps: 'color', scrollTrigger: { trigger: '.pick', start: 'top 80%' } });
 
-    return () => { gone = true; off.forEach(f => f()); if (scene3d) scene3d.dispose(); slabs.forEach(s => s.remove()); $$('.sky').forEach(s => { s.replaceChildren(); s.classList.remove('on'); }); wall.classList.remove('vh'); document.body.classList.remove('opening'); site.classList.remove('live'); box.classList.remove('pan'); led.p = 1; $('.led').removeEventListener('mouseenter', rollLed); drawLed(); };
+    return () => { gone = true; off.forEach(f => f()); if (scene3d) scene3d.dispose(); slabs.forEach(s => s.remove()); $$('.sky').forEach(s => { s.replaceChildren(); s.classList.remove('on'); }); wall.classList.remove('vh'); document.body.classList.remove('opening'); site.classList.remove('live'); $('.hero').append(stage); gsap.set(stage, { clearProps: 'all' }); box.classList.remove('pan'); led.p = 1; $('.led').removeEventListener('mouseenter', rollLed); drawLed(); };
   });
-
-  /* Reduced motion: a still page, with the scoreboard photo under the wall */
-  mm.add('(prefers-reduced-motion:reduce)', () => { const c = $('.wall > .cast'); $('.wall').style.bottom = Math.max(0, $('.hero-stage').offsetHeight - c.offsetTop - c.offsetHeight - 26) + 'px'; return () => { $('.wall').style.bottom = ''; }; });
 
   ScrollTrigger.refresh();
   const mark = location.hash.length > 1 && $(location.hash);

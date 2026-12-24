@@ -1,9 +1,7 @@
 /* Homepage only. Shared styles are in site.css */
 /* hero */
 .hero-stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--black)}
-.board{position:absolute;inset:0}
-.board img{object-position:50% 40%}
-.board img,.dim{will-change:transform,opacity}.dim{position:absolute;inset:0;background:#080706;opacity:0}
+.live .hero-stage{position:absolute;inset:0;height:auto;z-index:4;background:none}
 .wall{position:absolute;inset:0}
 .wall .cast{position:absolute;left:var(--pad);right:var(--pad);top:calc(78px + 5vh)}
 .wall .cast,.in .cast{font-stretch:80%;line-height:.86;letter-spacing:-.015em}
@@ -36,7 +34,7 @@
 .live{height:100vh;height:100svh;overflow:hidden;--night:0}
 .live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
 .live canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-.live .steps{display:block;padding:0;position:absolute;inset:0;pointer-events:none}
+.live .steps{z-index:1;display:block;padding:0;position:absolute;inset:0;pointer-events:none}
 .live .step{position:absolute;inset:0;visibility:hidden}
 .live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
 .live .step h3{white-space:nowrap;margin:0 0 14px;font-size:clamp(38px,4.8vw,92px)}
@@ -135,7 +133,7 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
 @media(max-width:800px){
  .wall .cast,.in .cast{top:84px;font-stretch:84%}.sub .bit{display:block}
  .foot{display:block;padding-bottom:60px}.hi{padding:16px var(--pad) 14px}.hi h2{font-size:clamp(18px,5.6vw,36px);font-stretch:88%}.hi p{margin-top:8px;font-size:16px;line-height:1.35}.cue{justify-content:space-between;max-width:none;padding:14px var(--pad);font-size:18px;background:#cfccc4}
- .board img{object-position:50% 50%}
+
  .live .say{right:0;width:auto;padding:22px var(--pad) 84px}.live .step h3{font-size:10.4vw;margin-bottom:12px}.live .step p{font-size:17px;min-height:3em}
  .live .step .recess{display:none}.live .stamp{left:50%;top:32%;font-size:15vw}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
  .sky{height:34vh}
