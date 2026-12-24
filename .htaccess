@@ -4,3 +4,12 @@ SetEnv RECAPTCHA_SECRET_KEY "6LfSB4IsAAAAAADpVpcTeF60PycoL2rJhigKrYhb"
 # Other potential configurations
 # php_value upload_max_filesize 10M
 # php_value post_max_size 10M
+
+# Retired pages go to their replacements; source files are not public
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^portfolio_Sites/portfolio_JOBNAME\.html$ /portfolio_Sites/portfolio_MtOliveVB.html [R=301,L]
+RewriteRule ^blog/case-study-mount-st-mary\.html$ /blog.html [R=301,L]
+RewriteRule ^(src|scripts|tests|docs|mockups|node_modules)(/|$) - [R=404,L]
+RewriteRule ^(package(-lock)?\.json|Readme\.txt|[^/]+\.md)$ - [R=404,L]
+</IfModule>

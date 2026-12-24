@@ -1,5 +1,19 @@
 # DHA Contracting website
 
+## Editing the site (2026 redesign)
+The HTML pages are generated. Do not edit them by hand; edit the source and rebuild.
+- Services, projects and blog details: src/data.mjs
+- Homepage: src/home.html. Blog articles: src/post-*.html. Photo archive list and captions: src/archive.json
+- Header, footer and page layouts: scripts/build.mjs. Styles: assets/css/site.css (all pages) and home.css
+- First time only: npm install
+- After adding or replacing a photo: npm run images
+- After any edit: npm run build, then npm test
+- Look at it locally: npm run preview, then open http://localhost:4321/
+The build also writes sitemap.xml. The server needs nothing installed beyond PHP for contact.php.
+
+The notes below describe the previous version of the site.
+
+
 ## Structured data
 - Home page LocalBusiness JSON-LD now includes website URL, Instagram/Facebook profiles, U.S. service area, and core service types.
 - Each service detail page publishes a Schema.org Service definition tied back to the business `@id` for richer snippets.
@@ -72,10 +86,9 @@
 ## PR 8: Blog Section Implementation (Completed)
 - Created blog.html as the main blog listing page with sidebar navigation.
 - Added "Blog" link to main navigation across all pages.
-- Created three initial blog posts:
+- Created two initial blog posts:
   - "Advancements in Scoreboard Technology: What Schools Need to Know"
   - "Essential Maintenance Tips for LED Videoboards"
-  - "Case Study: Mount St. Mary Academy Scoreboard Upgrade"
 - Implemented proper SEO meta tags, structured data, and canonical URLs for all blog pages.
 - Added blog directory structure for organized content management.
 - Updated footer links to include blog navigation.
