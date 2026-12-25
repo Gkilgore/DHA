@@ -107,7 +107,7 @@ function homePage() {
   const body = fill(read('src/home.html'));
   return layout({ file: 'index.html', home: true, share: 'assets/img/site/share.jpg', body, // the picture on the card when someone texts the link, 1200 x 630
     title: 'DHA Contracting | Nationwide Scoreboard & LED Display Installers',
-    desc: 'DHA Contracting installs scoreboards, videoboards, message centers and steel structures in all 50 states. Based in Mahwah, NJ.',
+    desc: 'DHA Contracting installs scoreboards, videoboards, message centers and steel structures. Based in Mahwah, NJ. Licensed and insured in NY, NJ, CT and PA.',
     head: `<link rel="stylesheet" href="${ver('assets/css/home.css')}">\n${imports({ 'quote-form': 'form', gesture: 'gesture', pager: 'pager' })}`,
     scripts: gsapFor('home'),
     ld: { '@context': 'https://schema.org', ...business, image: `${site.origin}/assets/img/dha/DHA_Logo.png`, url: `${site.origin}/`, telephone: '+1-845-826-5862', email: site.email, foundingDate: '2019',
