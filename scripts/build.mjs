@@ -40,7 +40,8 @@ function layout({ file: f, title, desc, body, ld, head = '', scripts = '', share
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url(f)}">
-<meta property="og:image" content="${site.origin}/${full(share)}">
+<meta property="og:image" content="${site.origin}/${home ? ver(share) : full(share)}">${home ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${r}assets/img/dha/DHA_Logo.png">
 <link rel="apple-touch-icon" href="${r}assets/img/dha/DHA_Logo.png">
 <link rel="preload" href="${r}assets/vendor/archivo/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -100,7 +101,7 @@ const business = { '@type': 'LocalBusiness', '@id': `${site.origin}/#business`, 
 function homePage() {
   const imports = { imports: { 'build-scene': './' + ver('assets/js/build-scene.js'), 'quote-form': './' + ver('assets/js/form.js'), gesture: './' + ver('assets/js/gesture.js') } };
   const body = read('src/home.html').trim().replace(/\{\{img ([^|}]+)\|([^|}]*)\|([^|}]+)\|(\w+)\}\}/g, (_, src, alt, at, how) => img([src, alt.replace(/&amp;/g, '&')], { sizes: at, eager: how === 'eager' }));
-  return layout({ file: 'index.html', home: true, share: 'assets/img/site/union-wide.jpg', body,
+  return layout({ file: 'index.html', home: true, share: 'assets/img/site/share.jpg', body, // the picture on the card when someone texts the link, 1200 x 630
     title: 'DHA Contracting | Nationwide Scoreboard & LED Display Installers',
     desc: 'DHA Contracting installs scoreboards, videoboards, message centers and steel structures in all 50 states. Based in Mahwah, NJ.',
     head: `<link rel="stylesheet" href="${ver('assets/css/home.css')}">\n<script type="importmap">${JSON.stringify(imports)}</script>\n`,
