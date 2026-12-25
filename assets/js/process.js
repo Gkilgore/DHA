@@ -19,7 +19,7 @@ document.fonts.ready.then(() => {
 
     const steps = $$('.step'), segs = $$('.rail i'), intro = $('.intro'), cue = $('.cue'), label = $('span', cue), says = label.textContent; cue.href = '#build';
     const words = steps.map(s => SplitText.create($('h3', s), { type: 'words,chars', mask: 'chars' }).chars);
-    const rest = steps.map(s => [$('p', s), $('.recess:not(.still)', s)].filter(Boolean)), say = steps.map(s => $('.say', s));
+    const rest = steps.map(s => [$('p', s), $('.photo:not(.still)', s)].filter(Boolean)), say = steps.map(s => $('.say', s));
     const show = i => {
       if (i === now) return; const old = now; now = i;
       if (steps[old]) { gsap.to(say[old], { yPercent: 101, y: 0, duration: .3, ease: 'power3.in', overwrite: true }); gsap.to(rest[old], { autoAlpha: 0, duration: .2, overwrite: true }); gsap.set(steps[old], { autoAlpha: 0, delay: .5 }); }

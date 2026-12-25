@@ -15,7 +15,7 @@
 .steps{list-style:none;padding:110px var(--pad) 90px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px 40px}
 .step h3{font-size:clamp(28px,2.6vw,42px);margin-bottom:14px}
 .step p{max-width:34ch;font-weight:650;font-size:20px;line-height:1.4;margin-bottom:22px}
-.step .recess{border-width:16px;aspect-ratio:4/3}.step .recess img{width:100%;margin:0}
+.step .photo{aspect-ratio:4/3}.step .photo img{width:100%;margin:0}
 .build canvas,.stamp,.sheet,.rail,.night{display:none}
 .live{height:100vh;height:100svh;overflow:hidden;--night:0}
 .live{touch-action:pinch-zoom} /* swipes here are read by pager.js; the browser's own scrolling would add its momentum on top */
@@ -27,7 +27,7 @@
 .live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
 .live .step h3{white-space:nowrap;margin:0 0 14px;font-size:clamp(38px,4.8vw,92px)}
 .live .step p{margin:0;text-wrap:balance;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
-.live .step .recess{position:absolute;right:var(--pad);bottom:5vh;width:clamp(200px,21vw,360px)}
+.live .step .photo{position:absolute;right:var(--pad);bottom:5vh;width:clamp(200px,21vw,360px)}
 .live .step .still{display:none}
 .live .stamp{display:block;visibility:hidden;position:absolute;right:3.4%;top:54%;padding:.2em .3em .16em;font-size:min(3.95vw,7.2vh);background:var(--led);color:var(--black);box-shadow:0 26px 60px rgba(0,0,0,.45)}
 .live .sheet{--d:1;display:block;visibility:hidden;position:absolute;background:#fbfaf5;box-shadow:0 30px 60px rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.3);will-change:transform}
@@ -44,5 +44,5 @@
  .lead{display:block}.lead>div{padding:16px var(--pad) 14px}.lead h1{font-size:min(8.2vw,50px)}.lead p{margin-top:8px;font-size:16px;line-height:1.35}
  .live .lead{padding-bottom:60px}
  .live .say{right:0;width:auto;padding:22px var(--pad) 84px}.live .step h3{font-size:10.4vw;margin-bottom:12px}.live .step p{font-size:17px;min-height:3em}
- .live .step .recess{display:none}.live .stamp{right:5vw;top:calc(80px + 78vw);font-size:9vw}.live .drawing{width:88vw;right:6vw;top:80px}.live .permit{width:43vw;right:7vw;top:calc(80px + 41vw)}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
+ .live .step .photo{display:none}.live .stamp{right:5vw;top:calc(80px + 78vw);font-size:9vw}.live .drawing{width:88vw;right:6vw;top:80px}.live .permit{width:43vw;right:7vw;top:calc(80px + 41vw)}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
 }

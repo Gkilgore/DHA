@@ -69,8 +69,8 @@ document.fonts.ready.then(() => {
     lit.innerHTML = `<div class="rake"></div>${$('.wall').innerHTML.replace(/<(\/?)h1/g, '<$1div')}`; $('.cast', lit).classList.add('glow'); $('.wall').append(lit);
     gsap.to([$('.rake', lit), $('.glow', lit)], { opacity: 1, duration: 1.3, delay: .35, ease: 'power1.inOut' });
     // the big logo is on the wall, so the small one in the bar waits until the wall has gone by
-    ScrollTrigger.create({ trigger: '.hero-stage', start: 'top top', end: 'bottom 45%', onToggle: t => document.body.classList.toggle('opening', t.isActive) });
-    document.body.classList.toggle('opening', scrollY < innerHeight * .5);
+    ScrollTrigger.create({ trigger: '.hero-stage', start: 'top top', end: 'bottom 45%', onUpdate: t => document.body.classList.toggle('opening', t.progress < 1) });
+    document.body.classList.add('opening');
 
     /* SKYLINES: columns stand up in front of the next section, then settle flat */
     const heights = [.34, .82, .5, 1, .28, .68, .42, .9];
@@ -87,7 +87,7 @@ document.fonts.ready.then(() => {
 
     /* WORK: each scroll glides to the next windows in the wall */
     if (big) {
-      const track = $('.track'), imgs = $$('.work .recess img'), left = s => $(s).getBoundingClientRect().left - track.getBoundingClientRect().left;
+      const track = $('.track'), imgs = $$('.work .photo img'), left = s => $(s).getBoundingClientRect().left - track.getBoundingClientRect().left;
       const spots = [0, -(left('.w2') - innerWidth * .08), -(track.scrollWidth - document.documentElement.clientWidth)];
       gsap.set('.gallery', { overflow: 'hidden' });
       gsap.set(imgs, { xPercent: 5 });
@@ -97,7 +97,7 @@ document.fonts.ready.then(() => {
         gsap.to(imgs, { xPercent: 5 - k * 5, duration: 1.45, ease: 'power3.inOut', overwrite: 'auto' });
       } });
       $$('.work,.track .btn').forEach((a, i) => a.addEventListener('focus', () => { $('.gallery').scrollLeft = 0; if (a.matches(':focus-visible')) work.step([0, 1, 1, 2, 2][i]); }));
-    } else gsap.from('.work .recess', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', stagger: .12, scrollTrigger: { trigger: '.gallery', start: 'top 45%' } });
+    } else gsap.from('.work .photo', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', stagger: .12, scrollTrigger: { trigger: '.gallery', start: 'top 45%' } });
 
     /* FAMILY: hoist the slab off the photo, then pan from the truck to the scoreboard */
     sky($('.family > .sky'), !big); // on a phone they stay down until the swipe, or they would cover the All projects button

@@ -79,21 +79,21 @@ ${scripts}</body>
 /* ---- parts ---- */
 const longest = s => Math.max(...s.split(/\s+/).map(w => w.length));
 const top = ({ r, crumb, name, lede, photo, tag, ask }) => `<section class="top">
-  <div class="name boards">
+  <div class="name smooth">
     <nav class="crumb" aria-label="Breadcrumb">${crumb}</nav>
     <h1 class="cast" style="--n:${longest(name)};--w:${name.split(/\s+/).length}">${esc(name)}</h1>
     <div class="lede"><p>${esc(lede)}</p></div>
     <div class="go2">${ask}</div>
   </div>
-  <div class="view">${img(photo, { sizes: '(max-width:800px) 100vw, 60vw', eager: true, root: r })}${tag ? `<b class="tag">${esc(tag)}</b>` : ''}<i class="boards"></i><i class="boards"></i><i class="boards"></i></div>
+  <div class="view">${img(photo, { sizes: '(max-width:800px) 100vw, 60vw', eager: true, root: r })}${tag ? `<b class="tag">${esc(tag)}</b>` : ''}<i class="panels"></i><i class="panels"></i><i class="panels"></i></div>
 </section>`;
 const buttons = (r, s) => `<a class="btn dark" href="${site.tel}">${site.phone}</a><a class="btn hot" href="${quote(r, s)}">Get a quote</a>`;
 // rows are always full: 6 or 9 photos get one large lead photo, other counts start with one or two rows of half-width photos
 const shots = (list, r) => {
   const half = list.length % 3 === 0 ? 0 : list.length % 3 === 2 ? 2 : 4, vw = i => half ? (i < half ? 48 : 32) : i ? 32 : 62;
-  return `<div class="shots ${half ? `half h${half}` : 'lead'}">${list.map((p, i) => `<a data-photo href="${r}${full(p[0])}"><span class="recess">${img(p, { sizes: `(max-width:800px) ${i ? 50 : 100}vw, ${vw(i)}vw`, root: r })}</span></a>`).join('\n    ')}</div>`;
+  return `<div class="shots ${half ? `half h${half}` : 'lead'}">${list.map((p, i) => `<a data-photo href="${r}${full(p[0])}"><span class="photo">${img(p, { sizes: `(max-width:800px) ${i ? 50 : 100}vw, ${vw(i)}vw`, root: r })}</span></a>`).join('\n    ')}</div>`;
 };
-const card = (p, r, at) => `<a class="job" href="${r}${p.file}"><span class="recess">${img([p.photos[0][0], ''], { sizes: `(max-width:800px) 100vw, ${at}`, root: r })}</span><strong class="xl">${esc(p.name)}</strong><span class="d">${esc(p.line)}</span></a>`;
+const card = (p, r, at) => `<a class="job" href="${r}${p.file}"><span class="photo">${img([p.photos[0][0], ''], { sizes: `(max-width:800px) 100vw, ${at}`, root: r })}</span><strong class="xl">${esc(p.name)}</strong><span class="d">${esc(p.line)}</span></a>`;
 const ask = (r, s) => `<section class="ask" aria-label="Contact"><a class="hot" href="${quote(r, s)}">Get a quote</a><a href="${site.tel}">${site.phone}</a></section>`;
 const business = { '@type': 'LocalBusiness', '@id': `${site.origin}/#business`, name: 'DHA Contracting' };
 
@@ -129,7 +129,7 @@ ${s.photos.length ? `<section class="set smooth">
   ${shots(s.photos, '')}
   ${s.filter ? `<a class="btn dark" href="portfolio.html?filter=${s.filter}">See more photos</a>` : ''}
 </section>` : ''}
-${rel.length ? `<section class="set boards">
+${rel.length ? `<section class="set smooth">
   <h2 class="cast">Projects</h2>
   <div class="jobs${rel.length === 3 ? ' three' : ''}">${rel.map(p => card(p, '', rel.length === 3 ? '32vw' : '48vw')).join('\n  ')}</div>
 </section>` : ''}
@@ -149,7 +149,7 @@ ${top({ r, crumb: '<a href="../portfolio.html">Projects</a>', name: p.name, lede
   <h2 class="cast">Photos</h2>
   ${shots(p.photos, r)}
 </section>
-<section class="set boards">
+<section class="set smooth">
   <h2 class="cast">Next project</h2>
   <div class="jobs">${card(next, r, '48vw')}</div>
 </section>
@@ -173,14 +173,14 @@ function processPage(p) {
   </div>
   <h2 class="vh">The steps</h2>
   <ol class="steps" id="steps">
-    ${p.steps.map(([name, text, src, alt, still]) => `<li class="step"><div class="say"><h3>${esc(name)}</h3><p>${esc(text)}</p></div>${src ? `<span class="recess${still ? ' still' : ''}">${img([src, alt], { sizes: at })}</span>` : ''}</li>`).join('\n    ')}
+    ${p.steps.map(([name, text, src, alt, still]) => `<li class="step"><div class="say"><h3>${esc(name)}</h3><p>${esc(text)}</p></div>${src ? `<span class="photo${still ? ' still' : ''}">${img([src, alt], { sizes: at })}</span>` : ''}</li>`).join('\n    ')}
   </ol>
   ${p.extra ? fill(read(p.extra)) : ''}
   <div class="rail" aria-hidden="true">${'<i></i>'.repeat(p.steps.length)}</div>
 </section>
-<section class="set boards others">
+<section class="set smooth others">
   <h2 class="cast">Other jobs</h2>
-  <div class="jobs">${others.map(x => `<a class="job" href="${x.file}"><span class="recess" style="aspect-ratio:16/9">${img([x.still, ''], { sizes: '(max-width:800px) 100vw, 48vw' })}</span><strong class="xl">${x.name}</strong><span class="d">${esc(x.line)}</span></a>`).join('\n  ')}</div>
+  <div class="jobs">${others.map(x => `<a class="job" href="${x.file}"><span class="photo" style="aspect-ratio:16/9">${img([x.still, ''], { sizes: '(max-width:800px) 100vw, 48vw' })}</span><strong class="xl">${x.name}</strong><span class="d">${esc(x.line)}</span></a>`).join('\n  ')}</div>
 </section>
 ${ask('')}
 </main>` });
@@ -206,7 +206,7 @@ ${ask('')}
 const blogPage = () => layout({ file: 'blog.html', title: 'DHA Contracting - Blog', desc: 'Notes from DHA Contracting on buying a scoreboard and taking care of a videoboard.', share: posts[0].photo[0], body: `<main id="top">
 ${top({ r: '', crumb: '<a href="index.html">Home</a>', name: 'Blog', lede: 'Notes on buying scoreboards and taking care of them.', photo: posts[0].photo, ask: buttons('') })}
 <section class="set smooth" aria-label="Posts">
-  <div class="jobs">${posts.map(p => `<a class="job" href="${p.file}"><span class="recess" style="aspect-ratio:4/3">${img([p.photo[0], ''], { sizes: '(max-width:800px) 100vw, 48vw' })}</span><strong class="xl">${esc(p.name)}</strong><span class="d">${p.when}</span></a>`).join('\n  ')}</div>
+  <div class="jobs">${posts.map(p => `<a class="job" href="${p.file}"><span class="photo" style="aspect-ratio:4/3">${img([p.photo[0], ''], { sizes: '(max-width:800px) 100vw, 48vw' })}</span><strong class="xl">${esc(p.name)}</strong><span class="d">${p.when}</span></a>`).join('\n  ')}</div>
 </section>
 ${ask('')}
 </main>` });

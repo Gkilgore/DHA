@@ -10,9 +10,10 @@ h1,h2,h3,.xl{font-weight:900;font-stretch:125%;line-height:.88;text-transform:up
 h2{font-size:clamp(38px,6.6vw,112px)}
 :focus-visible{outline:4px solid var(--led);outline-offset:4px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.boards{background:#a8a6a1 url(../img/site/concrete-boards.jpg) 0 0/1024px}
-.smooth{background:#a8a6a1 url(../img/site/concrete-smooth.jpg) 0 0/1024px}
-.cast{color:#1b1a17;text-shadow:0 2px 0 rgba(255,255,255,.34),0 -1px 0 rgba(0,0,0,.6)}
+/* smooth architectural concrete. Panels have joints and tie holes, so they go where no words are */
+.smooth{background:#c8c7c1 url(../img/site/concrete.webp) 0 0/1200px}
+.panels{background:#c8c7c1 url(../img/site/concrete-panels.webp) 0 0/1200px}
+.cast{color:#1b1a17}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 30px;font:800 17px/1 Archivo,sans-serif;font-stretch:112%;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
 .hot{background:var(--led);color:var(--black)}.hot:hover{background:#ff9159;box-shadow:0 0 44px rgba(249,114,51,.55)}
 .dark{background:var(--black);color:#fff}.dark:hover{background:#38342f}
@@ -31,9 +32,9 @@ main>[id]{scroll-margin-top:-96px}
 .drop{position:relative;display:flex}.under{position:absolute;left:0;top:100%;min-width:100%;background:var(--black);visibility:hidden;opacity:0;transition:opacity .15s,visibility .15s}
 .drop:hover .under,.drop:focus-within .under{visibility:visible;opacity:1}.links .under a{min-height:56px;white-space:nowrap;border-top:2px solid #38342f}.links [aria-current]{color:var(--led)}
 .skip{position:fixed;left:12px;top:-90px;z-index:70;padding:14px 20px;background:#fff;color:var(--black);font-weight:700}.skip:focus{top:12px}
-.recess{display:block;overflow:hidden;border:solid clamp(18px,2.4vw,38px);border-color:#4e4c48 #75736d #d6d4cd #b9b7b0;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 3px 0 1px rgba(255,255,255,.35);position:relative}
-.recess::after{content:"";position:absolute;inset:0;box-shadow:inset 0 26px 40px -8px rgba(0,0,0,.7);pointer-events:none}
-.recess img{width:118%;max-width:none;margin-left:-9%}
+/* photos hang just off the wall: a clean edge and a soft shadow */
+.photo{display:block;overflow:hidden;position:relative;box-shadow:0 1px 1px rgba(20,18,14,.35),0 6px 10px -2px rgba(20,18,14,.28),0 26px 44px -10px rgba(20,18,14,.42)}
+.photo img{width:118%;max-width:none;margin-left:-9%}
 .tag{position:absolute;left:0;bottom:0;z-index:1;background:var(--black);color:#fff;font-size:14px;line-height:1.2;padding:7px 11px}
 
 /* the button that says there is more below */
@@ -100,21 +101,22 @@ footer .legal{grid-column:1/-1;font-size:16px;color:#a8a297}
 
 /* photos set into the wall */
 .set{color:#1b1a17;padding:clamp(64px,7.5vw,124px) var(--pad)}
+.set+.set{box-shadow:inset 0 1px rgba(20,18,14,.38),inset 0 2px rgba(255,255,255,.4)} /* a joint between two sections */
 .set>h2{margin-bottom:clamp(30px,3.6vw,60px)}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,40px)}
 .shots a{display:block;cursor:zoom-in}
-.shots .recess{aspect-ratio:4/3;border-width:clamp(10px,1.25vw,20px)}
-.shots .recess img{width:100%;margin:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.shots a:hover img{transform:scale(1.05)}
-.shots.lead a:first-child{grid-column:span 2;grid-row:span 2}.shots.lead a:first-child .recess{height:100%;aspect-ratio:auto}
+.shots .photo{aspect-ratio:4/3}
+.shots .photo img{width:100%;margin:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}.shots a:hover img{transform:scale(1.05)}
+.shots.lead a:first-child{grid-column:span 2;grid-row:span 2}.shots.lead a:first-child .photo{height:100%;aspect-ratio:auto}
 .shots.half{grid-template-columns:repeat(6,1fr)}.shots.half a{grid-column:span 2}.shots.h2 a:nth-child(-n+2),.shots.h4 a:nth-child(-n+4){grid-column:span 3}
 .jobs{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(44px,5vw,84px) clamp(22px,3.4vw,58px)}
 .job{grid-column:span 6;text-decoration:none}
 .jobs.wide .job:nth-child(4n+1),.jobs.wide .job:nth-child(4n+4){grid-column:span 7}.jobs.wide .job:nth-child(4n+2),.jobs.wide .job:nth-child(4n+3){grid-column:span 5}
 .jobs.wide .job:last-child:nth-child(odd){grid-column:4/span 6}
-.jobs.wide .recess{height:clamp(240px,34vw,540px)}
-.jobs.three .job{grid-column:span 4}.jobs.three .recess{aspect-ratio:4/3}
+.jobs.wide .photo{height:clamp(240px,34vw,540px)}
+.jobs.three .job{grid-column:span 4}.jobs.three .photo{aspect-ratio:4/3}
 .job strong{display:block;font-size:clamp(23px,2.3vw,38px);margin-top:20px;line-height:.95}.job .d{display:block;font-weight:650;margin-top:8px}
-.job .recess img{width:100%;margin:0;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.job:hover .recess img{transform:scale(1.05)}
+.job .photo img{width:100%;margin:0;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.job:hover .photo img{transform:scale(1.05)}
 .set .btn{margin-top:clamp(36px,4vw,60px)}
 
 /* photo archive */
@@ -165,8 +167,8 @@ dialog.viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:n
  .top .go2{display:none}.top .view{min-height:0;height:78vw}
  .lines li{grid-template-columns:20px 1fr;gap:10px 16px}.lines span{grid-column:2}
  .facts{grid-template-columns:1fr}.facts .txt{order:-1}.facts dl div{grid-template-columns:104px 1fr}
- .shots,.shots.half{grid-template-columns:1fr 1fr;gap:14px}.shots.half a:nth-child(n){grid-column:auto}.shots.half a:first-child:nth-last-child(odd){grid-column:1/-1}.shots.lead a:first-child{grid-column:1/-1;grid-row:auto}.shots.lead a:first-child .recess{aspect-ratio:4/3}
- .jobs .job,.jobs.three .job,.jobs.wide .job:nth-child(n){grid-column:1/-1}.jobs.wide .recess{height:66vw}
+ .shots,.shots.half{grid-template-columns:1fr 1fr;gap:14px}.shots.half a:nth-child(n){grid-column:auto}.shots.half a:first-child:nth-last-child(odd){grid-column:1/-1}.shots.lead a:first-child{grid-column:1/-1;grid-row:auto}.shots.lead a:first-child .photo{aspect-ratio:4/3}
+ .jobs .job,.jobs.three .job,.jobs.wide .job:nth-child(n){grid-column:1/-1}.jobs.wide .photo{height:66vw}
  .filters{gap:0 26px}.filters button{min-height:50px}.tiles{grid-template-columns:1fr 1fr}
  .ask{grid-template-columns:1fr}.ask a+a{min-height:92px}
  .viewer p{padding:12px var(--pad);font-size:16px}.viewer button{min-width:62px;padding:0 12px}
