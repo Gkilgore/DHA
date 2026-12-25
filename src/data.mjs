@@ -14,7 +14,7 @@ export const services = [
   { file: 'Service-details_Scoreboards.html', name: 'Scoreboards', select: 'Scoreboard', filter: 'filter-score',
     title: 'Scoreboard Installation & Upgrades | DHA Contracting', type: 'Scoreboard installation and upgrades',
     desc: 'DHA Contracting installs indoor and outdoor scoreboards for schools, colleges, towns and organizations. Daktronics, Nevco and other major brands.',
-    intro: 'We install indoor and outdoor scoreboards for schools, towns and organizations in all 50 states.',
+    intro: 'We install indoor and outdoor scoreboards for schools, towns and organizations.',
     hero: [S + 'vikings.jpg', 'Vikings field scoreboard with a video panel'],
     lines: [
       ['Outdoor', 'Football, baseball, softball, soccer and lacrosse boards, on new steel or an existing structure.'],

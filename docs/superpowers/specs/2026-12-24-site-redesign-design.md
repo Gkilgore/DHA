@@ -136,3 +136,4 @@ None of these stop the build. Each just keeps its item off the site until answer
 - Photos have a clean edge and a soft shadow, not a cast frame. Headings are flat, and services are divided by a thin dark line instead of a concrete bar.
 - What the site may claim, from DHA: they install, they do not engineer. Electrical work is basic hookup only, no new wire runs or subpanels, so an electrician brings power to a new board. The search descriptions and the Power steps say no more than that. DHA does not want a safety or insurance section for now.
 - Six photos of crew without hard hats, or up in a lift with no harness visible, are off the site. Their originals are still in `assets/img`; do not put them back.
+- "All 50 states" is gone. DHA is licensed and insured in NY, NJ, CT and PA and works with partners in Florida and other states; the About section says so.
