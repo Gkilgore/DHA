@@ -32,7 +32,7 @@
 .step .recess{border-width:16px;aspect-ratio:4/3}.step .recess img{width:100%;margin:0}
 .build canvas,.stamp,.sheet,.rail,.night{display:none}
 .live{height:100vh;height:100svh;overflow:hidden;--night:0}
-.hero-stage,.live{touch-action:pinch-zoom} /* swipes here are read by home.js; the browser's own scrolling would add its momentum on top */
+.live{touch-action:pinch-zoom} /* swipes here are read by home.js; the browser's own scrolling would add its momentum on top */
 .live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
 .live canvas{opacity:0;transition:opacity .4s;display:block;position:absolute;inset:0;width:100%;height:100%}
 .live canvas.ready{opacity:1;transform:rotate(.001deg)} /* the turn is far too small to see; without it Chrome can leave out a strip of the picture when a solid bar covers its bottom edge */
