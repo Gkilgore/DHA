@@ -65,7 +65,7 @@
 .side h2{font-size:clamp(38px,min(4.4vw,9vh),84px)}
 .side p{max-width:34ch;font-weight:650;font-size:clamp(17px,1.35vw,20px);line-height:1.45}
 .side p a{font-weight:800;text-underline-offset:4px}
-.led{display:block;background:var(--black);padding:clamp(16px,1.7vw,30px);max-width:min(100%,72vh)}
+.led{display:block;background:var(--black);padding:clamp(18px,1.7vw,30px) clamp(14px,1.4vw,26px)}
 .led canvas{display:block;width:100%}
 form{--in:clamp(24px,3.4vw,60px);padding:clamp(18px,4vh,56px) var(--pad) 0 var(--in);background:var(--coal);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto auto 1fr auto;gap:var(--gap) 32px}
 form>*{grid-column:span 2;min-width:0}form>.full{grid-column:1/-1}
@@ -123,7 +123,7 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
  form>.third{grid-column:span 3}form>.mail{grid-column:1/-1}
  .pick{grid-template-columns:1fr 1fr;column-gap:18px;margin-top:0}.pick label{min-height:44px;gap:10px;font-size:clamp(14px,4vw,19px)}.pick label::before{width:13px;height:13px}
  form label.f,legend,.err{font-size:14px;line-height:18px}.ln input,.ln textarea{font-size:17px;padding:4px 0 7px}.ln textarea{min-height:56px}
- .go button{min-height:60px;font-stretch:100%}.side{padding:44px var(--pad) 84px}.led{max-width:none}.callbar{transition:transform .3s}.callbar.away{transform:translateY(101%)}
+ .go button{min-height:60px;font-stretch:100%}.side{padding:44px var(--pad) 84px}.callbar{transition:transform .3s}.callbar.away{transform:translateY(101%)}
  #note:not(:empty){max-width:58vw;padding:8px var(--pad) 8px 0;font-size:14px}
  .hoist{min-height:0}
 }
