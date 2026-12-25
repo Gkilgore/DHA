@@ -85,14 +85,13 @@ export function pager({ big, off, frame, stops }) {
     spent ||= 'step'; if (d && Math.abs(scrollY - d.pos(d.i)) > 1) scrollTo(0, d.pos(d.i));
   }, { passive: false });
 
-  let tx = 0, ty = 0, used = false, free = false;
-  on('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; used = free = false; }, { passive: true });
+  let ty = 0, used = false, free = false;
+  on('touchstart', e => { ty = e.touches[0].clientY; used = free = false; }, { passive: true });
   on('touchmove', e => {
     lastT = clock(); coast = 1500; const stop = () => { if (e.cancelable) e.preventDefault(); };
     if (ride || used) return stop();
     if (free || e.touches.length > 1 || document.activeElement.closest('form')) return;
     const dy = ty - e.touches[0].clientY, way = Math.sign(dy);
-    if (!big && !here() && e.target.closest('.track') && Math.abs(tx - e.touches[0].clientX) > Math.abs(dy)) { free = true; return; } // sideways through the photos
     if (!way) { if (here()) stop(); return; } // a swipe that starts out sideways
     const p = ahead(way); if (!p || p.room) { free = true; return; }
     stop(); if (Math.abs(dy) > 24 && clock() > locked - 500) { used = true; travel(p, way); }

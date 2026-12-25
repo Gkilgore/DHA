@@ -52,6 +52,8 @@ fins.forEach(f => {
 });
 
 document.fonts.ready.then(() => {
+  // some phone browsers change the screen height as their address bar comes and goes, so the tall sections keep the height they start with
+  if (!wide.matches) { document.documentElement.style.setProperty('--vh', innerHeight / 100 + 'px'); for (const q of ['.hero-stage', '.services']) $(q).style.height = $(q).offsetHeight + 'px'; form.style.minHeight = getComputedStyle(form).minHeight; }
   fit(); drawLed();
   if (!window.gsap) return;
   gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -62,7 +64,8 @@ document.fonts.ready.then(() => {
   mm.add({ big: '(min-width:801px) and (prefers-reduced-motion:no-preference)', small: '(max-width:800px) and (prefers-reduced-motion:no-preference)' }, ctx => {
     const { big } = ctx.conditions, off = [];
     fit();
-    const { deck } = pager({ big, off, frame: $('.hero-stage'), stops: ['.hero-stage', '.services', ...(big ? [] : ['.gallery']), '.family', '.contact'] });
+    // one scroll, one section on a wide screen. A phone scrolls as phones do: the page follows the finger and nothing is held back or covered up
+    const deck = big && pager({ big, off, frame: $('.hero-stage'), stops: ['.hero-stage', '.services', '.family', '.contact'] }).deck;
 
     /* WELCOME: the letters on the wall light up once, and that is all that moves */
     const lit = document.createElement('div'); lit.className = 'in'; lit.setAttribute('aria-hidden', 'true');
@@ -74,16 +77,16 @@ document.fonts.ready.then(() => {
 
     /* SKYLINES: columns stand up in front of the next section, then settle flat */
     const heights = [.34, .82, .5, 1, .28, .68, .42, .9];
-    const sky = (el, flat) => { for (let i = 0; i < (big ? 8 : 5); i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => flat ? 0 : heights[i] }, { ...(flat ? { keyframes: { scaleY: i => [0, heights[i], 0] } } : { scaleY: 0 }), ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => flat ? 'top bottom' : 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
-    sky($('.services > .sky'), true); // they stay down until the scroll, or they would cover the welcome
+    const sky = (el, flat) => { for (let i = 0; i < 8; i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => flat ? 0 : heights[i] }, { ...(flat ? { keyframes: { scaleY: i => [0, heights[i], 0] } } : { scaleY: 0 }), ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => flat ? 'top bottom' : 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
+    if (big) sky($('.services > .sky'), true); // they stay down until the scroll, or they would cover the welcome
 
     /* HEADINGS: lines rise out of the slab */
     $$('.split').forEach(h => { const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
-      gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: h, start: 'top 82%' } }); });
+      gsap.from(s.lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: .12, scrollTrigger: { trigger: h, start: big ? 'top 82%' : 'top 92%' } }); });
 
     /* SERVICES: louvres swing open */
     if (big) gsap.from(fins, { rotationY: -88, duration: 1.3, ease: 'expo.out', stagger: .09, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 78%' } });
-    else gsap.from(fins, { rotationX: -88, duration: 1, ease: 'expo.out', stagger: .07, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 70%' } });
+    else gsap.from(fins, { rotationX: -88, duration: 1, ease: 'expo.out', stagger: .07, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 94%' } });
 
     /* WORK: each scroll glides to the next windows in the wall */
     if (big) {
@@ -97,15 +100,15 @@ document.fonts.ready.then(() => {
         gsap.to(imgs, { xPercent: 5 - k * 5, duration: 1.45, ease: 'power3.inOut', overwrite: 'auto' });
       } });
       $$('.work,.track .btn').forEach((a, i) => a.addEventListener('focus', () => { $('.gallery').scrollLeft = 0; if (a.matches(':focus-visible')) work.step([0, 1, 1, 2, 2][i]); }));
-    } else gsap.from('.work .photo', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', stagger: .12, scrollTrigger: { trigger: '.gallery', start: 'top 45%' } });
+    }
 
     /* FAMILY: hoist the slab off the photo, then pan from the truck to the scoreboard */
-    sky($('.family > .sky'), !big); // on a phone they stay down until the swipe, or they would cover the All projects button
+    if (big) sky($('.family > .sky'));
     const box = $('.hoist'), photo = $('img', box); box.classList.add('pan');
-    gsap.timeline({ scrollTrigger: { trigger: box, start: 'top 45%' } })
-      .to('.lid', { yPercent: -106, duration: 1.5, ease: 'power3.inOut' })
-      .to(photo, { x: () => box.offsetWidth - photo.offsetWidth, duration: 3, ease: 'power2.inOut' }, .7);
-    gsap.from('.story p', { y: 50, autoAlpha: 0, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '.story p', start: 'top 85%' } });
+    const show = gsap.timeline({ scrollTrigger: { trigger: box, start: big ? 'top 45%' : 'top 40%' } });
+    if (big) show.to('.lid', { yPercent: -106, duration: 1.5, ease: 'power3.inOut' });
+    show.to(photo, { x: () => box.offsetWidth - photo.offsetWidth, duration: 3, ease: 'power2.inOut' }, big ? .7 : 0);
+    gsap.from('.story p', { y: 50, autoAlpha: 0, duration: .9, ease: 'power3.out', stagger: .15, scrollTrigger: { trigger: '.story p', start: big ? 'top 85%' : 'top 94%' } });
 
     /* CONTACT: roll the digits */
     led.p = 0; drawLed();

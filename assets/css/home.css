@@ -101,31 +101,30 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
  .wall .cast{top:84px;font-stretch:84%}.sub .bit{display:block}
  .foot{display:block;padding-bottom:60px}.hi{padding:16px var(--pad) 14px}.hi h2{font-size:clamp(18px,5.6vw,36px);font-stretch:88%}.hi p{margin-top:8px;font-size:16px;line-height:1.35}
 
- .sky{height:34vh}
  /* services: the same menu as on a wide screen, turned on its side. All six fit one screen; tapping a row opens it */
- .services{padding:clamp(76px,11.5vh,100px) 0 60px;min-height:520px}.services h2{margin-bottom:clamp(12px,2.2vh,22px)}
+ .services{height:calc(100vh - 60px);height:calc(100svh - 60px);padding:clamp(76px,11.5*var(--vh,1vh),100px) 0 0;min-height:460px}.services h2{margin-bottom:clamp(12px,2.2*var(--vh,1vh),22px)}
  .fins{flex-direction:column}.fin{transform-origin:50% 0}.fin.on{flex-grow:4.2}
  .fin a,.fin:first-child a{border-left:0;border-top:4px solid var(--black)}
- .fin img{width:100%;height:max(260px,40vh);object-fit:cover;object-position:50% 20%}
+ .fin img{width:100%;height:max(260px,40*var(--vh,1vh));object-fit:cover;object-position:50% 20%}
  .fin a::before{background:linear-gradient(transparent 12%,rgba(10,9,8,.8) 62%,rgba(10,9,8,.94))}.fin a::after{opacity:.66}
  .fin .v{inset:0 var(--pad);display:flex;align-items:center;justify-content:space-between;writing-mode:horizontal-tb;transform:none;font-size:clamp(21px,6.4vw,34px)}
  .fin .v::after{content:"+";font-size:1.25em;font-stretch:100%;color:var(--led)}
  .fin .h{left:var(--pad);right:var(--pad);bottom:16px;width:auto;font-size:16px;line-height:1.35}.fin .h strong{font-size:clamp(27px,8vw,44px);margin-bottom:8px}
  .fin .h::after{content:"See more";display:block;width:max-content;margin-top:8px;font-weight:750;border-bottom:3px solid var(--led)}
- /* our work: one screen, swiped sideways. The heading and the button stay put while the photos move */
- .gallery{overflow:hidden;height:100vh;height:100svh;min-height:520px}
- .track{position:static;width:auto;height:100%;padding:calc(clamp(76px,11.5vh,100px) + 13vw) var(--pad) 136px;gap:14px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);overscroll-behavior-x:contain;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
- .track h2{position:absolute;left:var(--pad);top:clamp(76px,11.5vh,100px);margin:0;font-size:12.5vw}.track h2 br{display:none}.track .btn{position:absolute;left:var(--pad);bottom:78px}
- .work,.w2,.w3,.w4{margin:0;width:80vw;scroll-snap-align:start}.work .photo{width:100%;height:min(42vh,70vw)}.work strong{margin-top:14px}.work .d{display:block;min-height:3em}
- .family{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) auto;min-height:100svh}.story{padding:clamp(20px,4vh,34px) var(--pad) 82px}.story h2{margin-bottom:clamp(12px,2.2vh,20px);font-size:clamp(30px,9.4vw,60px)}.story p{margin-top:clamp(8px,1.4vh,12px);font-size:clamp(15.5px,2.1vh,18px);line-height:1.4}
- .contact{--gap:clamp(8px,1.8vh,18px)}.quote{display:flex;flex-direction:column;min-height:0;padding-top:62px}
- form{order:-1;--in:var(--pad);min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding-top:clamp(4px,1.4vh,18px);column-gap:18px;grid-template-rows:auto auto auto 1fr auto}
+ /* our work: swiped sideways. The heading stays put while the photos move, and the button is a bar along the bottom */
+ .gallery{overflow:hidden}
+ .track{position:static;width:auto;height:auto;align-items:flex-start;padding:calc(clamp(76px,11.5*var(--vh,1vh),100px) + 18vw) var(--pad) 88px;gap:14px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);overscroll-behavior-x:contain;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
+ .track h2{position:absolute;left:var(--pad);top:clamp(76px,11.5*var(--vh,1vh),100px);margin:0;font-size:12.5vw}.track h2 br{display:none}.track .btn{position:absolute;left:0;right:0;bottom:0;padding-left:var(--pad);justify-content:flex-start}
+ .work,.w2,.w3,.w4{margin:0;width:80vw;scroll-snap-align:start}.work .photo{width:100%;height:min(42*var(--vh,1vh),70vw)}.work strong{margin-top:14px}.work .d{display:block;min-height:3em}
+ .family{display:block;min-height:0}.pan .lid{display:none}.story{padding:clamp(26px,4*var(--vh,1vh),34px) var(--pad) 44px}.story h2{margin-bottom:clamp(12px,2.2*var(--vh,1vh),20px);font-size:clamp(30px,9.4vw,60px)}.story p{margin-top:clamp(8px,1.4*var(--vh,1vh),12px);font-size:clamp(15.5px,2.1*var(--vh,1vh),18px);line-height:1.4}
+ .contact{--gap:clamp(8px,1.8*var(--vh,1vh),18px)}.quote{display:flex;flex-direction:column;min-height:0;padding-top:62px}
+ form{order:-1;--in:var(--pad);min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding-top:clamp(4px,1.4*var(--vh,1vh),18px);column-gap:18px;grid-template-rows:auto auto auto 1fr auto}
  form>.third{grid-column:span 3}form>.mail{grid-column:1/-1}
  .pick{grid-template-columns:1fr 1fr;column-gap:18px;margin-top:0}.pick label{min-height:44px;gap:10px;font-size:clamp(14px,4vw,19px)}.pick label::before{width:13px;height:13px}
  form label.f,legend,.err{font-size:14px;line-height:18px}.ln input,.ln textarea{font-size:17px;padding:4px 0 7px}.ln textarea{min-height:56px}
  .go button{min-height:60px;font-stretch:100%}.side{padding:44px var(--pad) 84px}.callbar{transition:transform .3s}.callbar.away{transform:translateY(101%)}
  #note:not(:empty){max-width:58vw;padding:8px var(--pad) 8px 0;font-size:14px}
- .hoist{min-height:0}
+ .hoist{min-height:0;aspect-ratio:4/3}
 }
 @media(min-width:801px) and (max-width:1150px){
  form>.third{grid-column:span 3}form>.mail{grid-column:1/-1}.pick{grid-template-columns:1fr 1fr}form{grid-template-rows:auto auto auto 1fr auto}
