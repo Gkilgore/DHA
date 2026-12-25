@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { services, projects, posts } from '../src/data.mjs';
+import { services, projects, posts, processes } from '../src/data.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 export const OUT = 'assets/img/opt';
@@ -12,9 +12,9 @@ const WIDTHS = [480, 960, 1600];
 export const slug = f => f.replace(/^assets\/img\//, '').replace(/\.\w+$/, '').replace(/[^\w]+/g, '-').replace(/-+$/, '');
 
 export function usedImages() {
-  const home = [...fs.readFileSync(path.join(root, 'src/home.html'), 'utf8').matchAll(/\{\{img ([^|]+)\|/g)].map(m => m[1].trim());
+  const home = [...['src/home.html', 'src/process-new.html'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('').matchAll(/\{\{img ([^|]+)\|/g)].map(m => m[1].trim());
   const archive = JSON.parse(fs.readFileSync(path.join(root, 'src/archive.json'), 'utf8')).map(x => x.img);
-  return [...new Set([...home, ...archive, ...services.flatMap(s => [s.hero, ...s.photos]).map(x => x[0]), ...projects.flatMap(p => p.photos.map(x => x[0])), ...posts.map(p => p.photo[0])])];
+  return [...new Set([...home, ...archive, ...services.flatMap(s => [s.hero, ...s.photos]).map(x => x[0]), ...projects.flatMap(p => p.photos.map(x => x[0])), ...posts.map(p => p.photo[0]), ...processes.flatMap(p => [p.wide, p.tall, p.still, ...p.steps.map(s => s[2]).filter(Boolean)])])];
 }
 
 if (process.argv[1] === import.meta.filename) {

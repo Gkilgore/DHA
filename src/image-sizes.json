@@ -1,62 +1,4 @@
 {
- "assets/img/site/union-wide.jpg": {
-  "w": 2000,
-  "h": 972,
-  "widths": [
-   480,
-   960,
-   1600
-  ]
- },
- "assets/img/portfolio/MOlive_VB/2.jpg": {
-  "w": 800,
-  "h": 600,
-  "widths": [
-   480,
-   800
-  ]
- },
- "assets/img/portfolio/MOlive_VB/4.jpg": {
-  "w": 800,
-  "h": 600,
-  "widths": [
-   480,
-   800
-  ]
- },
- "assets/img/portfolio/MOlive_VB/3.jpg": {
-  "w": 800,
-  "h": 600,
-  "widths": [
-   480,
-   800
-  ]
- },
- "assets/img/portfolio/LongBranch_VB/3.jpg": {
-  "w": 800,
-  "h": 600,
-  "widths": [
-   480,
-   800
-  ]
- },
- "assets/img/Serv_Thmbs/Videoboard.jpg": {
-  "w": 800,
-  "h": 600,
-  "widths": [
-   480,
-   800
-  ]
- },
- "assets/img/site/horowitz.jpg": {
-  "w": 2040,
-  "h": 1530,
-  "widths": [
-   480,
-   960,
-   1600
-  ]
- },
  "assets/img/site/vikings.jpg": {
   "w": 1320,
   "h": 1200,
@@ -148,6 +90,15 @@
   "widths": [
    480,
    800
+  ]
+ },
+ "assets/img/site/horowitz.jpg": {
+  "w": 2040,
+  "h": 1530,
+  "widths": [
+   480,
+   960,
+   1600
   ]
  },
  "assets/img/job_archive_photos/scoreboard (50).jpg": {
@@ -1121,6 +1072,15 @@
    800
   ]
  },
+ "assets/img/site/union-wide.jpg": {
+  "w": 2000,
+  "h": 972,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
  "assets/img/Service_Detail_Pages/Scoreboard/6.jpg": {
   "w": 800,
   "h": 600,
@@ -1388,15 +1348,6 @@
    800
   ]
  },
- "assets/img/Service_Detail_Pages/Lights/1.jpg": {
-  "w": 1030,
-  "h": 644,
-  "widths": [
-   480,
-   960,
-   1030
-  ]
- },
  "assets/img/Service_Detail_Pages/Rental/rental1.jpg": {
   "w": 4032,
   "h": 3024,
@@ -1407,6 +1358,30 @@
   ]
  },
  "assets/img/portfolio/MOlive_VB/9.jpg": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "assets/img/portfolio/MOlive_VB/2.jpg": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "assets/img/portfolio/MOlive_VB/4.jpg": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "assets/img/portfolio/MOlive_VB/3.jpg": {
   "w": 800,
   "h": 600,
   "widths": [
@@ -1600,6 +1575,190 @@
   "widths": [
    480,
    800
+  ]
+ },
+ "assets/img/process/new-0.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/process/new-0-tall.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   480,
+   780
+  ]
+ },
+ "assets/img/process/new-card.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/portfolio/LongBranch_VB/3.jpg": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "assets/img/Serv_Thmbs/Videoboard.jpg": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   480,
+   800
+  ]
+ },
+ "assets/img/process/outdoor-0.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/process/outdoor-0-tall.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   480,
+   780
+  ]
+ },
+ "assets/img/process/outdoor-card.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/process/outdoor-1.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/outdoor-2.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/outdoor-3.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/outdoor-4.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/outdoor-5.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/indoor-0.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/process/indoor-0-tall.jpg": {
+  "w": 780,
+  "h": 1500,
+  "widths": [
+   480,
+   780
+  ]
+ },
+ "assets/img/process/indoor-card.jpg": {
+  "w": 1600,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "assets/img/process/indoor-1.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/indoor-2.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/indoor-3.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/indoor-4.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "assets/img/process/indoor-5.jpg": {
+  "w": 1200,
+  "h": 900,
+  "widths": [
+   480,
+   960,
+   1200
   ]
  }
 }

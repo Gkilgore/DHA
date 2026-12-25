@@ -157,3 +157,43 @@ export const posts = [
     desc: 'How to clean and inspect an LED videoboard, what to check each season, and when to call for service.',
     intro: 'What your own staff can check, and when to call someone.', photo: [P + 'Harrisville_VB/1.jpg', 'Harrisville High School videoboard'] },
 ];
+
+/* Our process: one page per kind of job. A step is [name, text, photo, what the photo shows, true when it is a drawing the live scene doesn't need] */
+const PR = 'assets/img/process/';
+const drawn = (id, list) => list.map(([name, text, alt], i) => [name, text, `${PR}${id}-${i + 1}.jpg`, alt, true]);
+export const processes = [
+  { id: 'new', file: 'process.html', name: 'New construction', scene: 'build-scene', job: 'newConstruction', extra: 'src/process-new.html',
+    title: 'New Scoreboard Construction | DHA Contracting', desc: 'How DHA Contracting builds a new scoreboard structure: permits, excavation, steel, concrete, installation and power.',
+    intro: 'A new footing, new steel and a new board, from permits to power.', line: 'New footing, new steel, new board',
+    wide: PR + 'new-0.jpg', tall: PR + 'new-0-tall.jpg', still: PR + 'new-card.jpg',
+    steps: [
+      ['Site & permits', 'We help you choose a location, handle the permits and work with the town.'],
+      ['Excavation', 'We dig out the footing.', 'assets/img/portfolio/MOlive_VB/2.jpg', 'Excavated footing with rebar'],
+      ['Steel', 'The rebar goes in, and the posts are set and braced.', 'assets/img/portfolio/MOlive_VB/4.jpg', 'Steel posts braced in the rebar'],
+      ['Concrete', 'We pour the footing with the steel in place.', 'assets/img/portfolio/MOlive_VB/3.jpg', 'Finished concrete footing'],
+      ['Installation', 'The scoreboard or videoboard is lifted up and mounted to the steel.', 'assets/img/portfolio/LongBranch_VB/3.jpg', 'Crew working under a new videoboard'],
+      ['Power', 'We connect the board and power it up.', 'assets/img/Serv_Thmbs/Videoboard.jpg', 'Videoboard showing an American flag', true],
+    ] },
+  { id: 'outdoor', file: 'process-outdoor.html', name: 'Outdoor swap-out', scene: 'build-scene', job: 'outdoorSwap',
+    title: 'Outdoor Scoreboard Replacement | DHA Contracting', desc: 'How DHA Contracting replaces an outdoor scoreboard on its existing posts: site visit, take down, steel, installation and power.',
+    intro: 'If the posts are good to keep, the old board comes down and the new one goes up on the same steel.', line: 'New board on the posts you have',
+    wide: PR + 'outdoor-0.jpg', tall: PR + 'outdoor-0-tall.jpg', still: PR + 'outdoor-card.jpg',
+    steps: drawn('outdoor', [
+      ['Site visit', 'We measure the old board and look over the posts and the power.', 'Drawing of an old scoreboard being measured'],
+      ['Take down', 'The crane truck lifts the old board off the posts.', 'Drawing of bare posts after the old scoreboard has been taken down'],
+      ['Steel', 'New mounting steel goes on the posts.', 'Drawing of new mounting steel on the posts'],
+      ['Installation', 'The new board is lifted up and mounted to the steel.', 'Drawing of a crane truck next to the new scoreboard'],
+      ['Power', 'We connect the board and power it up.', 'Drawing of the new scoreboard lit up at night'],
+    ]) },
+  { id: 'indoor', file: 'process-indoor.html', name: 'Indoor swap-out', scene: 'gym-scene', job: 'indoorSwap',
+    title: 'Indoor Scoreboard Replacement | DHA Contracting', desc: 'How DHA Contracting replaces a gym scoreboard: site visit, floor cover and lift, take down, installation and power.',
+    intro: 'The old gym board comes off the wall and the new one goes up in its place.', line: 'New board on the gym wall',
+    wide: PR + 'indoor-0.jpg', tall: PR + 'indoor-0-tall.jpg', still: PR + 'indoor-card.jpg',
+    steps: drawn('indoor', [
+      ['Site visit', 'We measure the old board and look over the wall and the power.', 'Drawing of an old gym scoreboard being measured'],
+      ['Set up', 'We cover the gym floor and bring in the lift.', 'Drawing of a covered gym floor and a scissor lift'],
+      ['Take down', 'The old board is lowered to the floor and rolled out.', 'Drawing of the gym wall after the old scoreboard has been taken down'],
+      ['Installation', 'New mounts go on the wall, and the new board is raised and fastened.', 'Drawing of the new scoreboard on the gym wall'],
+      ['Power', 'We connect the board and power it up.', 'Drawing of the new gym scoreboard lit up'],
+    ]) },
+];

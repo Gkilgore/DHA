@@ -1,5 +1,6 @@
-// The 3D job site. GSAP animates the plain numbers in `state`; apply() turns them into the scene.
-const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
+// The outdoor job site, and the two jobs that happen on it: a new structure, and an old board swapped for a new one.
+// GSAP animates the plain numbers in `state`; pose() turns them into the scene.
+import { clamp, lerp, part, studio, loop, reflections, ledScreen, crewMember, measure, faces } from 'scene-kit';
 
 export const startState = () => ({
   px: 0, py: 37, pz: -.2, tx: 0, ty: 0, tz: -1.2, // camera position and target
@@ -10,35 +11,13 @@ export const startState = () => ({
   away: 1, legs: 0, boom: 0, auger: 0, drillX: -3.2, bit: 4, job: 0, // DHA's truck: how far off it is, outriggers, boom, and what is on the hook
   dig: 0, tidy: 0, mats: 0, rebar: 0, p0: 0, p1: 0, p2: 0, mix: 1, spin: 0, chute: 0, stream: 0, streamEnd: 0, pourX: -3.7, pour: 0, dry: 0, // the concrete truck
   haul: 1, gone: 0, hang: 0, swing: 0, release: 0,
+  was: 0, trip: 2, take: 0, rails: 0, stock: 0, dims: 0, // swapping: is there an old board, which trip the flatbed is on, taking the old one down, new mounting steel
 });
-const VIEW = 'px py pz tx ty tz mx w fit push shake night draw pick lines wire on'.split(' '); // changes here never move a shadow
-
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const ease = t => t * t * (3 - 2 * t), part = (v, a, b) => ease(clamp((v - a) / (b - a)));
-
-/* Where the camera stands on a screen `a` times as wide as it is tall. On a narrow one it moves back until `w` metres fit across, and looks at mx.
-   A camera that looks up keeps the height it was given: moving it back as well as down would put it under the grass. */
-const LENS = Math.tan(35 * Math.PI / 360);
-export function viewpoint(S, a) {
-  const slim = clamp((1.25 - a) / .35), dist = Math.hypot(S.px - S.tx, S.py - S.ty, S.pz - S.tz), far = lerp(1, Math.max(1, S.w / (dist * 2 * LENS * a)), S.fit);
-  const tx = lerp(S.tx, S.mx, slim), ty = S.ty, tz = S.tz;
-  return { far, tx, ty, tz, k: S.push, px: tx + (S.px - S.tx) * far, py: S.py < ty ? S.py : ty + (S.py - ty) * far, pz: tz + (S.pz - tz) * far };
-}
+const VIEW = 'px py pz tx ty tz mx w fit push shake night draw pick lines wire on dims'.split(' '); // changes here never move a shadow
 
 export async function createScene(canvas, state, { photo, logo, concrete, calm }) {
-  await (await fetch(THREE_URL)).arrayBuffer(); // download now, run it once nothing is moving
-  await calm;
-  const T = await import(THREE_URL);
-
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false; // redrawn only when something other than the camera moves
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(35, 1, .2, 260);
-  const load = u => new T.TextureLoader().loadAsync(u);
-  const [concTex, photoTex, logoTex] = await Promise.all([load(concrete), load(photo), load(logo)]);
-  for (const t of [concTex, photoTex, logoTex]) t.colorSpace = T.SRGBColorSpace;
+  const { T, renderer, scene, camera, load } = await studio(canvas, calm);
+  const [concTex, photoTex, logoTex, oldTex] = await Promise.all([load(concrete), load(photo in faces ? faces[photo]() : photo), load(logo), state.was ? load(faces.oldField()) : null]);
   concTex.wrapS = concTex.wrapT = T.RepeatWrapping; concTex.anisotropy = 16;
 
   /* soil: layers and stones, drawn once */
@@ -172,26 +151,7 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
   const truss = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), M.frame, struts.length); struts.forEach((m, i) => truss.setMatrixAt(i, m)); truss.castShadow = true; board.add(truss);
   const lc = document.createElement('canvas'); lc.width = logoTex.image.width; lc.height = logoTex.image.height; const lg = lc.getContext('2d'); lg.drawImage(logoTex.image, 0, 0); lg.globalCompositeOperation = 'source-in'; lg.fillStyle = '#fff'; lg.fillRect(0, 0, lc.width, lc.height);
   const lt = new T.CanvasTexture(lc); lt.colorSpace = T.SRGBColorSpace; lt.anisotropy = photoTex.anisotropy = 16; const lh = 1.35, logoM = new T.Mesh(new T.PlaneGeometry(lh * lc.width / lc.height, lh), new T.MeshBasicMaterial({ map: lt, transparent: true })); logoM.position.set(0, 3.74, .23); board.add(logoM);
-  const ia = photoTex.image.width / photoTex.image.height, sa = SW / SH;
-  const screenMat = new T.ShaderMaterial({
-    uniforms: { map: { value: photoTex }, on: { value: 0 }, soft: { value: 0 }, crop: { value: ia < sa ? new T.Vector2(1, ia / sa) : new T.Vector2(sa / ia, 1) } },
-    vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `uniform sampler2D map; uniform float on, soft; uniform vec2 crop; varying vec2 v;
-      float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      vec2 c2(vec2 u){ return (u-.5)*crop+.5; }
-      void main(){
-        vec2 n=vec2(288.,162.), c=floor(v*n), f=fract(v*n)-.5;
-        float px=fwidth(v.x*n.x), show=1.-smoothstep(.25,.65,px);
-        vec3 led=texture2DGradEXT(map,c2((c+.5)/n),dFdx(v)*crop,dFdy(v)*crop).rgb, real=texture2D(map,c2(v)).rgb;
-        float dot_=mix(1.,smoothstep(.52,.30,length(f)),show*(1.-soft*.8));
-        vec3 lit=mix(led,real,soft)*dot_*1.18;
-        float r=h(floor(c/vec2(18.,18.)))*.6+h(c)*.15;
-        float k=smoothstep(r,r+.2,on);
-        gl_FragColor=vec4(mix(vec3(.012)+.02*dot_*show,lit,k),1.);
-        #include <colorspace_fragment>
-      }`,
-  });
-  const screen = new T.Mesh(new T.PlaneGeometry(SW, SH), screenMat); screen.position.z = .3; board.add(screen);
+  const screen = ledScreen(T, photoTex, SW, SH), screenMat = screen.material; screen.position.z = .3; board.add(screen);
   screenMat.transparent = true; screenMat.depthTest = screenMat.depthWrite = false; screen.renderOrder = 2; // drawn last: nothing ever stands in front of it, and slivers of the posts behind can't show through
   const HOME = new T.Vector3(0, 5.95, .66), tmp2 = new T.Vector3();
 
@@ -267,15 +227,21 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
   bx(flatbed, W_.dark, 9.85, 9.97, 1.32, 2.7, -1.2, 1.2); for (const x of [1.6, 5, 8.4]) { bx(flatbed, W_.dark, x - .06, x + .06, 1.32, 4.6, -.62, -.5, false); const b = bx(flatbed, W_.dark, x - .05, x + .05, 0, 3.1, -.05, .05, false); b.position.set(x, 2.75, -.86); b.rotation.x = .19; } // rack the board leans against
 
   /* the crew */
-  const skin_ = std({ color: 0xb98563 }), vest = std({ color: 0xf26a1b }), band = std({ color: 0xe6ef6a }), jean = std({ color: 0x2f3d4f }), hat = paint(0xf4f2ec, .4), boot = std({ color: 0x3a2b20 });
+  const worker = crewMember(T, { add, bx, std, paint });
   const crew = [[6.1, 1.1, -1.9, 1], [-5.45, 1.62, 1.1, 0], [-1.9, -2.9, .5, 2]].map(([x, z, ry, pose]) => {
-    const g3 = new T.Group(); g3.position.set(x, 0, z); g3.rotation.y = ry; scene.add(g3); const cap = (to, r, l, mat, x, y, z) => add(to, new T.CapsuleGeometry(r, l, 4, 10), mat, x, y, z, false);
-    for (const q of [-1, 1]) { cap(g3, .085, .62, jean, q * .11, .5, 0); bx(g3, boot, q * .11 - .07, q * .11 + .07, 0, .13, -.1, .2, false); }
-    const t = cap(g3, .19, .38, vest, 0, 1.18, 0); t.scale.z = .72; for (const y of [1.04, 1.24]) { const b = add(g3, new T.CylinderGeometry(.196, .196, .05, 16), band, 0, y, 0, false); b.scale.z = .74; }
-    add(g3, new T.SphereGeometry(.115, 14, 10), skin_, 0, 1.63, .01, false); add(g3, new T.SphereGeometry(.15, 16, 8, 0, 6.3, 0, 1.57), hat, 0, 1.66, 0, false); add(g3, new T.CylinderGeometry(.19, .19, .02, 18), hat, 0, 1.665, .03, false);
-    const arms = [-1, 1].map(q => { const a = new T.Group(); a.position.set(q * .25, 1.42, 0); g3.add(a); cap(a, .06, .2, vest, 0, -.13, 0); const f = new T.Group(); f.position.y = -.3; a.add(f); cap(f, .048, .2, skin_, 0, -.12, 0); add(f, new T.SphereGeometry(.06, 8, 6), hat, 0, -.28, 0, false); return { a, f }; });
+    const { g3, arms } = worker(); g3.position.set(x, 0, z); g3.rotation.y = ry; scene.add(g3);
     return { g3, arms, pose };
   });
+
+  /* a swap starts with the old board on the posts, and new mounting steel waiting on the grass */
+  const old = new T.Group(), rails = new T.Group(), OH = 4.3; scene.add(old, rails);
+  if (oldTex) {
+    oldTex.anisotropy = 16; bx(old, std({ color: 0x3a5578 }), -4.6, 4.6, -OH / 2, OH / 2, -.24, .2); const f = new T.Mesh(new T.PlaneGeometry(9.1, 4.2), std({ map: oldTex })); f.position.z = .215; f.receiveShadow = true; old.add(f);
+    for (const x of [-3.2, 0, 3.2]) bx(old, W_.grey, x - .05, x + .05, OH / 2, OH / 2 + .2, -.05, .05, false);
+    for (const y of [-1.5, 1.5]) { bx(rails, W_.grey, -4.5, 4.5, y - .11, y + .11, -.05, .05); bx(rails, W_.grey, -4.5, 4.5, y + .08, y + .11, .05, .13, false); for (const x of [-3.2, 0, 3.2]) bx(rails, W_.dark, x - .2, x + .2, y - .2, y + .2, -.08, -.04, false); }
+    for (const x of [-4.2, 4.2]) bx(rails, W_.grey, x - .07, x + .07, -1.5, 1.5, -.04, .04, false);
+  }
+  const dims = measure(T, scene, { x0: -4.6, x1: 4.6, y0: 5.9 - OH / 2, y1: 5.9 + OH / 2, z: 1, size: .11 });
 
   /* power run: in from the street, across the footing, up the post */
   const wires = [[[30, .05, 1.5], [4.85, .05, 1.5]], [[4.85, .17, 1.5], [3.2, .17, 1.5]], [[3.2, .17, 1.5], [3.2, .17, .44]], [[3.2, .17, .44], [3.2, 3.3, .44]]].map(([a, b]) => {
@@ -294,19 +260,9 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
   key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -21, right: 22, top: 20, bottom: -17, near: 1, far: 70 }); key.shadow.normalBias = .05; key.shadow.bias = -.0004;
   const glow = new T.PointLight(0xffd2b4, 0, 60, 1.5); glow.position.set(0, 5.4, 6); scene.add(hemi, key, glow);
 
-  { const envS = new T.Scene(), dome = new T.Mesh(new T.SphereGeometry(20, 24, 12), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 d; void main(){ vec3 c=d.y>0.?mix(vec3(.85,.9,.92),vec3(.25,.42,.68),pow(d.y,.55)):mix(vec3(.30,.36,.20),vec3(.10,.13,.06),pow(-d.y,.5)); c+=vec3(5.,4.6,4.)*smoothstep(.93,1.,dot(d,normalize(vec3(-11.,17.,12.)))); gl_FragColor=vec4(c,1.); }' })); envS.add(dome); const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(envS, .02).texture; pm.dispose(); }
+  reflections(T, renderer, scene, { low: [.85, .9, .92], high: [.25, .42, .68], under: [.30, .36, .20], below: [.10, .13, .06], sun: [5, 4.6, 4] });
 
-  // While things move the picture is drawn at `pace`; the moment they stop, one frame is drawn at the screen's full resolution
-  const full = () => Math.min(devicePixelRatio || 1, 2); // read live: it changes when a window moves to another screen
-  let W = 1, H = 1, pace = 1.5, shown = 0, last = '', skip = false;
-  const size = r => { if (r === shown) return; shown = r; renderer.setPixelRatio(r); renderer.setSize(W, H, false); };
-  function resize() { W = canvas.clientWidth; H = canvas.clientHeight; camera.aspect = W / H; shown = 0; size(Math.min(pace, full())); }
-  // called when frames come too slowly: trade a little sharpness in motion for smoothness
-  function slower() { pace = Math.max(1.1, pace * .86); }
-  function restore() { pace = 1.5; }
-
-  function apply(rest = false) {
-    const S = state; size(rest ? full() : Math.min(pace, full()));
+  function pose(S) {
     for (const p of plan) p.m.scale.x = Math.max(.0001, clamp((S.draw - p.o) / p.len));
     M.ink.opacity = .5 * S.lines; M.inkB.opacity = S.lines * (1 - S.pick * .45); fill.material.opacity = S.pick * S.lines * .45; fill.visible = fill.material.opacity > .01; M.hot.opacity = S.lines;
     for (const p of plan) p.m.visible = S.lines > .01 && p.m.scale.x > .001;
@@ -316,13 +272,20 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
     /* loads: each has a way from where it was dropped off to where it belongs */
     const up = part(S.rebar, 0, .3), over = part(S.rebar, .2, .7), down = part(S.rebar, .7, 1); cage.visible = S.mats > .01; cage.scale.setScalar(Math.max(.01, S.mats)); cage.position.set(lerp(-9.5, 0, over), lerp(lerp(2.4, 4.2, up), 0, down), lerp(-6.2, 0, over));
     posts.forEach((p, i) => { const v = S['p' + i], st = part(v, 0, .38), go = part(v, .3, .72), dn = part(v, .72, 1); p.visible = S.mats > .01; p.scale.setScalar(Math.max(.01, S.mats)); p.position.set(lerp(-4.6, p.userData.x, go), lerp(lerp(.3, .6, st), D + .05, dn), lerp(-6.6 - i * .75, .1, go)); p.rotation.z = -(1 - st) * Math.PI / 2; });
-    const lift = part(S.hang, 0, .28), swingIn = part(S.hang, .2, .74), set = part(S.hang, .74, 1), wob = S.swing; board.visible = S.haul < .995;
+    const second = S.trip > 1.5, lift = part(S.hang, 0, .28), swingIn = part(S.hang, .2, .74), set = part(S.hang, .74, 1), wob = S.swing; board.visible = second && S.haul < .995;
     board.position.set(lerp(8.6 + S.haul * 36, HOME.x, swingIn), lerp(lerp(4.08, 7.6, lift), HOME.y, set), lerp(lerp(4.1, 2.4, swingIn), HOME.z, set)); board.rotation.set(wob * .03, wob * .1, wob * .035);
+    if (S.was) { // the old board goes the other way: off the steel, across, and down onto the flatbed
+      const u = 1 - S.take, l2 = part(u, 0, .28), s2 = part(u, .2, .74), e2 = part(u, .74, 1); old.visible = !second && S.gone < .995;
+      old.position.set(lerp(8.6 + S.gone * 36, 0, s2), lerp(lerp(3.5, 7.4, l2), 5.9, e2), lerp(lerp(4.1, 2.4, s2), .72, e2)); old.rotation.set(wob * .03, wob * .1, wob * .035);
+      const r1 = part(S.rails, 0, .55), r2 = part(S.rails, .45, 1); rails.visible = S.stock > .01; rails.scale.setScalar(Math.max(.01, S.stock)); rails.position.set(lerp(-2.6, 0, r1), lerp(.16, 5.9, r1), lerp(lerp(4.3, 2.2, r1), .46, r2)); rails.rotation.x = -Math.PI / 2 * (1 - part(S.rails, 0, .4));
+    }
+    dims(S.dims);
 
     /* what the boom tip and the hook are doing for each load; `job` slides from one to the next */
     const top = i => tmp2.set(0, 10.1, 0).applyEuler(posts[i].rotation).add(posts[i].position).clone();
     const over_ = (v, line) => ({ tip: v.clone().add(new T.Vector3(0, line, 0)), hook: v.clone() });
-    const jobs = [() => ({ tip: new T.Vector3(S.drillX, 9.4, .3), hook: new T.Vector3(S.drillX, 9, .3) }), () => over_(cage.position.clone().add(new T.Vector3(0, 1.9, .3)), 5.4), ...[0, 1, 2].map(i => () => over_(top(i).add(new T.Vector3(0, .5, 0)), 2)), () => over_(new T.Vector3(7, 6.8, 1), 2), () => over_(new T.Vector3(board.position.x - wob * .2, board.position.y + 6.1 + S.release * 1.6, board.position.z), 2)];
+    const jobs = [() => ({ tip: new T.Vector3(S.drillX, 9.4, .3), hook: new T.Vector3(S.drillX, 9, .3) }), () => over_(cage.position.clone().add(new T.Vector3(0, 1.9, .3)), 5.4), ...[0, 1, 2].map(i => () => over_(top(i).add(new T.Vector3(0, .5, 0)), 2)), () => over_(new T.Vector3(7, 6.8, 1), 2), () => over_(new T.Vector3(board.position.x - wob * .2, board.position.y + 6.1 + S.release * 1.6, board.position.z), 2),
+      ...[0, 1, 2, 3].map(i => () => i % 2 ? over_((i < 2 ? old : rails).position.clone().add(new T.Vector3(0, i < 2 ? 4.6 : 3.6, 0)), 2) : over_(new T.Vector3(7, 8.6, 1), 2)), () => over_(new T.Vector3(7, 6.8, 1), 2)]; // 7 wait, 8 old board, 9 wait, 10 mounting steel, 11 wait
     const ji = Math.min(jobs.length - 1, Math.floor(S.job)), jf = S.job - ji, J = jobs[ji](); if (jf > .001) { const K = jobs[Math.min(jobs.length - 1, ji + 1)](); J.tip.lerp(K.tip, jf); J.hook.lerp(K.hook, jf); }
     truck.visible = S.away < .995; truck.position.set(8.5 + S.away * 34, 0, -4.4); for (const w of wheels) w.rotation.z = -S.away * 34 / .6; for (const l of legs) l.position.y = -.42 * S.legs + .35 * (1 - S.legs);
     const root = new T.Vector3(truck.position.x + .35, PIV, -4.4), v = J.tip.clone().sub(root); let yaw = Math.atan2(-v.z, v.x); if (yaw > 0) yaw -= Math.PI * 2;
@@ -335,7 +298,7 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
     auger.quaternion.setFromUnitVectors(Y, dir.clone().negate().lerp(Y, out).normalize()); const drop = lerp(4.4, auger.position.y - S.bit, out); drill.position.y = -drop; bar.scale.y = Math.max(.1, drop - 2.9); drill.rotation.y = S.bit * 9 * out + S.dig * 40;
     const work = S.boom > .98 && S.auger < .5; winch.visible = hook.visible = truck.visible; const hk = work ? J.hook : tip.clone().add(new T.Vector3(0, -.9, 0)); if (S.boom > .98 && !work) hk.set(tip.x + .3, tip.y - .9, tip.z); hook.position.copy(hk); span(winch, tip, hk.clone().add(new T.Vector3(0, .2, 0)));
     const holds = (a, b) => work && S.job > a && S.job < b, eye = hook.position.clone().add(new T.Vector3(0, -.45, 0));
-    const ends = holds(.97, 1.03) ? [-3.2, 3.2].map(x => cage.position.clone().add(new T.Vector3(x, -.5, .3))) : S.job > 5.97 && S.release < .02 ? [-3.4, 3.4].map(x => new T.Vector3(x, 2.9, 0).applyEuler(board.rotation).add(board.position)) : null;
+    const ends = holds(.97, 1.03) ? [-3.2, 3.2].map(x => cage.position.clone().add(new T.Vector3(x, -.5, .3))) : S.job > 5.97 && S.job < 6.03 && S.release < .02 ? [-3.4, 3.4].map(x => new T.Vector3(x, 2.9, 0).applyEuler(board.rotation).add(board.position)) : holds(7.97, 8.03) ? [-3.2, 3.2].map(x => new T.Vector3(x, OH / 2 + .15, 0).applyEuler(old.rotation).add(old.position)) : holds(9.97, 10.03) ? [-3.4, 3.4].map(x => new T.Vector3(x, 1.6, 0).applyEuler(rails.rotation).add(rails.position)) : null;
     sling.forEach((m, i) => { m.visible = !!ends && truck.visible; if (ends) span(m, eye, ends[i]); });
 
     /* the concrete truck, its chute, and the flatbed */
@@ -345,7 +308,7 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
     flatbed.visible = Math.min(S.haul, 1 - S.gone) < .995 && S.haul < .995 && S.gone < .995; flatbed.position.set(3.6 + (S.haul + S.gone) * 36, 0, 4.4); for (const w of flatWheels) w.rotation.z = -(S.haul + S.gone) * 60;
     /* the crew: one signals the trucks, one works the chute, one watches */
     for (const c of crew) { c.g3.visible = S.mats > .01; const t = (S.away + S.mix + S.haul + S.hang) * 26, L = c.arms[0], K = c.arms[1];
-      if (c.pose === 1) { const u = 1 - S.release; for (const [q, m] of [[L, -1], [K, 1]]) { q.a.rotation.set(-2.5 * u, 0, .25 * m * u); q.f.rotation.x = (-.5 + Math.sin(t) * .45) * u; } }
+      if (c.pose === 1) { const u = (1 - S.release) * part(1 - S.away, 0, .2); for (const [q, m] of [[L, -1], [K, 1]]) { q.a.rotation.set(-2.5 * u, 0, .25 * m * u); q.f.rotation.x = (-.5 + Math.sin(t) * .45) * u; } }
       else if (c.pose === 0) { const h = part(S.chute, 0, 1); for (const q of [L, K]) { q.a.rotation.x = -.95 * h - .1; q.f.rotation.x = -.45 * h; } }
       else { L.a.rotation.set(.35, 0, -.55); L.f.rotation.set(-.9, 0, 1.3); K.a.rotation.set(.35, 0, .55); K.f.rotation.set(-.9, 0, -1.3); } }
     wet.color.copy(wetC).lerp(dryC, S.dry);
@@ -356,33 +319,51 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
     screenMat.uniforms.on.value = S.on; screenMat.uniforms.soft.value = S.push;
     hemi.intensity = lerp(1.7, .2, S.night); key.intensity = lerp(3, .22, S.night); glow.intensity = S.on * 150 * S.night; scene.environmentIntensity = lerp(.75, .06, S.night); sky.material.uniforms.n.value = S.night; scene.fog.color.copy(fogDay).lerp(fogNight, S.night);
 
-    const a = W / H, tan = LENS, jig = S.shake * .12, { far, tx, ty, tz, k } = viewpoint(S, a); let { px, py, pz } = viewpoint(S, a);
-    const d = Math.min(SH / 2 / tan, SW / 2 / (tan * a)) * .985, sz = HOME.z + .3;
-    px = lerp(px, 0, k); py = lerp(py, HOME.y, k); pz = lerp(pz, sz + d, k);
-    camera.position.set(px, py + Math.sin(S.shake * 27) * jig, pz); // a thud goes up and down, never sideways
-    camera.lookAt(lerp(tx, 0, k), lerp(ty, HOME.y, k), lerp(tz, sz, k));
-    const wide = a > 1.05; camera.setViewOffset(W, H, wide ? -.14 * W * S.fit : 0, wide ? 0 : .13 * H * S.fit, W, H);
-    scene.fog.near = 45 * far; scene.fog.far = 150 * far;
-    camera.updateProjectionMatrix();
-    let moved = ''; for (const k in S) if (!VIEW.includes(k)) moved += S[k] + ',';
-    // shadows refresh on every second frame of movement, which halves their cost
-    const stale = moved !== last, redraw = stale && (rest || !(skip = !skip)); if (redraw) { last = moved; renderer.shadowMap.needsUpdate = true; }
-    renderer.render(scene, camera);
-    return stale && !redraw; // true: one more frame is needed to catch the shadows up
   }
-  resize();
-  await renderer.compileAsync(scene, camera);
-  // draw everything once up front so nothing stutters the first time it appears
-  const keep = { ...state }; Object.assign(state, { draw: 1, dig: .5, mats: 1, rebar: .9, p0: .9, p1: .9, p2: .9, pour: .5, stream: 1, mix: 0, chute: 1, haul: 0, away: 0, boom: 1, auger: 0, job: 5.9, hang: .1, wire: .5, on: .5 });
-  const culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); apply(); for (const o of culled) o.frustumCulled = true; // also what the camera can't see yet
-  Object.assign(state, keep); apply();
-  return { apply, resize, slower, restore, get pace() { return pace; }, get soft() { return shown < full(); }, dispose() { renderer.dispose(); } };
+  const warm = { draw: 1, dig: .5, mats: 1, rebar: .9, p0: .9, p1: .9, p2: .9, pour: .5, stream: 1, mix: 0, chute: 1, haul: 0, away: 0, boom: 1, auger: 0, job: 5.9, hang: .1, wire: .5, on: .5 };
+  return loop(canvas, state, { renderer, scene, camera }, { pose, view: VIEW, home: { y: HOME.y, z: HOME.z + .3, w: SW, h: SH }, warm: state.was ? [{ dims: 1, haul: 0, away: 0, boom: 1, job: 8, take: .3, stock: 1, rails: .4 }, { trip: 2, haul: 0, away: 0, boom: 1, job: 6, hang: .3, on: .5 }] : warm });
 }
 
-/* The storyboard. STEPS is where each headline comes in, STOPS is where each scroll comes to rest. */
-export const STEPS = [0, 1.45, 3.75, 6.2, 8.15, 10.7, 12.65];
-export const STOPS = [1.28, 3.6, 6, 7.9, 10.5, 14.1];
-export const PUSH = 12.5, PHOTO = 13.35; // when the camera dives into the screen, and when the photo covers the scene
+/* The storyboards. Each job starts at time 0 with a look around while its title is on screen.
+   steps is where each headline comes in, stops is where each scroll comes to rest. */
+const LEAD = .9, later = list => list.map(t => +(t + LEAD).toFixed(3));
+const board = (gsap, S, from, to, tl) => { const m = gsap.timeline({ paused: true }); m.fromTo(S, { ...from }, { ...to, duration: LEAD, ease: 'power2.inOut' }, 0); m.add(tl.paused(false), LEAD); return m; };
+
+const PUSH = 12.5; // when the camera dives into the screen
+export const newConstruction = {
+  start: startState, photo: 'assets/img/site/flag.jpg',
+  steps: later([-.3, 1.45, 3.75, 6.2, 8.15, 10.7]), stops: later([1.28, 3.6, 6, 7.9, 10.5, 14.1]), push: PUSH + LEAD, covered: 13.35 + LEAD, // from then on a photo hides the scene
+  board: (gsap, S, el) => board(gsap, S, { px: -13, py: 5.4, pz: 33, tx: 5, ty: 3.4, tz: -8, mx: 1, w: 25 }, { px: 0, py: 37, pz: -.2, tx: 0, ty: 0, tz: -1.2, mx: 0, w: 19 }, storyboard(gsap, S, el.stage, el.stamp, el.real, el.sheets)),
+};
+
+const cameraFor = (gsap, S, tl) => ({
+  cam: (o, at, dur, ease = 'power2.inOut') => tl.to(S, { ...o, duration: dur, ease }, at), to: (o, at, duration, ease = 'none') => tl.to(S, { ...o, duration, ease }, at),
+  hit: at => tl.fromTo(S, { shake: 1 }, { shake: 0, duration: .22, ease: 'power2.out', immediateRender: false }, at), sway: (at, dur) => tl.to(S, { keyframes: { swing: [0, .35, -.8, .6, -.3, .1, 0] }, duration: dur }, at),
+});
+
+export const outdoorSwap = {
+  start: () => ({ ...startState(), lines: 0, mats: 1, rebar: 1, p0: 1, p1: 1, p2: 1, pour: 1, dry: 1, dig: 1, tidy: 1, job: 7, was: 1, trip: 1 }), photo: 'newField',
+  steps: later([-.3, 1.4, 5.2, 7, 9.6]), stops: later([1.25, 5.05, 6.85, 9.4, 10.85]),
+  board(gsap, S, { stage }) {
+    const tl = gsap.timeline({ paused: true }), { cam, to, hit, sway } = cameraFor(gsap, S, tl);
+    // 1 measure what is there
+    to({ dims: 1 }, .25, .8);
+    // 2 the truck and an empty flatbed come in; the old board comes off the steel and leaves
+    to({ dims: 0 }, 1.3, .2); cam({ px: -5, py: 3.6, pz: 35, tx: 4.6, ty: 6, tz: 0, mx: 5.6, w: 21.5 }, 1.3, .7);
+    to({ away: 0 }, 1.35, .75, 'power2.out'); to({ legs: 1 }, 2.08, .14, 'power2.in'); hit(2.22); to({ haul: 0 }, 1.75, .8, 'power2.out'); to({ boom: 1 }, 2.12, .5, 'power1.inOut'); to({ job: 8 }, 2.62, .36, 'power1.inOut');
+    to({ take: 1 }, 3.05, 1.2); sway(3.07, 1.17); hit(4.24); to({ job: 9 }, 4.3, .34, 'power1.inOut'); to({ gone: 1 }, 4.4, .65, 'power2.in');
+    // 3 new mounting steel goes on the posts
+    to({ stock: 1 }, 5.08, .14, 'back.out(1.4)'); cam({ px: -4, py: 3.6, pz: 30, tx: 2.6, ty: 5.6, tz: 0, mx: 1.4, w: 16 }, 5.05, .6); to({ job: 10 }, 5.2, .36, 'power1.inOut'); to({ rails: 1 }, 5.6, .85); hit(6.45); to({ job: 11 }, 6.5, .32, 'power1.inOut');
+    // 4 the flatbed is back with the new board
+    tl.set(S, { trip: 2, haul: 1, gone: 0, take: 0, job: 5 }, 6.86); cam({ px: -5, py: 3.4, pz: 34, tx: 4.6, ty: 6.3, tz: 0, mx: 5.6, w: 21.5 }, 6.87, .6);
+    to({ haul: 0 }, 6.95, .75, 'power2.out'); to({ job: 6 }, 7.4, .42, 'power1.inOut'); to({ hang: 1 }, 7.87, 1.2); sway(7.89, 1.17); cam({ mx: 2.8, w: 16.5 }, 8.05, .8); to({ gone: 1 }, 8.4, .75, 'power2.in'); hit(9.06); to({ release: 1 }, 9.12, .15, 'power1.inOut');
+    // 5 the truck leaves, it gets dark, and the board comes on
+    to({ boom: 0, legs: 0 }, 9.42, .45, 'power1.inOut'); to({ away: 1 }, 9.85, .7, 'power2.in'); cam({ px: 3.4, py: 2.8, pz: 26, tx: 0, ty: 5.2, tz: 0, mx: 0, w: 12.5 }, 9.46, .95);
+    to({ night: 1 }, 9.75, .6); tl.fromTo(stage, { '--night': 0 }, { '--night': 1, duration: .6 }, 9.75); to({ on: 1 }, 10.4, .45);
+    return board(gsap, S, { px: -12, py: 4, pz: 36, tx: 2.6, ty: 5.6, tz: -2, mx: 0, w: 17 }, { px: 3, py: 3.8, pz: 24.5, tx: .3, ty: 6.1, tz: 0, mx: .4, w: 13.4 }, tl);
+  },
+};
+
 export function storyboard(gsap, S, stage, stamp, real, sheets = []) {
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   const cam = (o, at, dur, ease = 'power2.inOut') => tl.to(S, { ...o, duration: dur, ease }, at);

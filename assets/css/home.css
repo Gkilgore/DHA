@@ -1,57 +1,18 @@
 /* Homepage only. Shared styles are in site.css */
 /* hero */
 .hero-stage{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--black)}
-.live .hero-stage{position:absolute;inset:0;height:auto;z-index:4;background:none}
 .wall{position:absolute;inset:0}
 .wall .cast{position:absolute;left:var(--pad);right:var(--pad);top:calc(78px + 5vh)}
-.wall .cast,.in .cast{font-stretch:80%;line-height:.86;letter-spacing:-.015em}
+.in{position:absolute;inset:0}
+.wall .cast{font-stretch:80%;line-height:.86;letter-spacing:-.015em}
 .mark{display:block;overflow:visible;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(255,255,255,.3))}
 .sub{display:block;width:max-content;white-space:nowrap;margin-top:.42em;font-size:5vw;line-height:1}
 .in .glow .mark{filter:drop-shadow(0 0 3px rgba(255,150,90,.9)) drop-shadow(0 0 14px rgba(249,114,51,.75))}
 .bar .logo{transition:opacity .3s}.opening .bar:not(:has([open])) .logo:not(:focus-visible){opacity:0;pointer-events:none}
-.slab{position:absolute;top:0;bottom:0;overflow:visible;will-change:transform}
-.face{position:absolute;inset:0;overflow:hidden;box-shadow:0 0 60px 10px rgba(0,0,0,.65);will-change:transform}
-.face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0) 5px,rgba(0,0,0,0) 78%,rgba(0,0,0,.42))}
-.face .in{position:absolute;top:0;bottom:0}
-.tie{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#0b0a09 45%,#4a4843 62%,#d5d3cc 100%)}
 .foot{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:stretch;justify-content:space-between;background:var(--black)}
 .hi{padding:clamp(18px,2.6vh,34px) var(--pad)}
 .hi h2{color:#fff;max-width:none;white-space:nowrap;font-size:clamp(26px,3vw,54px);line-height:1}
 .hi p{margin-top:12px;max-width:66ch;color:#fff;font-size:clamp(17px,1.3vw,20px);line-height:1.4}
-.cue{flex:none;display:flex;align-items:center;gap:20px;padding:0 clamp(28px,3vw,52px);background:var(--led);color:var(--black);font-weight:800;font-stretch:112%;font-size:clamp(18px,1.45vw,24px);line-height:1.15;max-width:19em;text-decoration:none;transition:background .25s}
-.cue:hover{background:#ff9159}
-.cue i{flex:none;width:.95em;height:.95em;border:solid;border-width:0 4px 4px 0;transform:translateY(-25%) rotate(45deg);animation:nudge 1.5s cubic-bezier(.5,0,.3,1) infinite}
-@keyframes nudge{0%,100%{transform:translateY(-45%) rotate(45deg)}50%{transform:translateY(5%) rotate(45deg)}}
-@media(prefers-reduced-motion:reduce){.cue i{animation:none}}
-
-/* the build */
-.build{position:relative;color:#1b1a17}
-.steps{list-style:none;padding:110px var(--pad) 90px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px 40px}
-.step h3{font-size:clamp(28px,2.6vw,42px);margin-bottom:14px}
-.step p{max-width:34ch;font-weight:650;font-size:20px;line-height:1.4;margin-bottom:22px}
-.step .recess{border-width:16px;aspect-ratio:4/3}.step .recess img{width:100%;margin:0}
-.build canvas,.stamp,.sheet,.rail,.night{display:none}
-.live{height:100vh;height:100svh;overflow:hidden;--night:0}
-.hero-stage,.live{touch-action:pinch-zoom} /* swipes here are read by home.js; the browser's own scrolling would add its momentum on top */
-.live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
-.live canvas{opacity:0;transition:opacity .4s;display:block;position:absolute;inset:0;width:100%;height:100%}
-.live canvas.ready{opacity:1;transform:rotate(.001deg)} /* the turn is far too small to see; without it Chrome can leave out a strip of the picture when a solid bar covers its bottom edge */
-.live .steps{z-index:1;display:block;padding:0;position:absolute;inset:0;pointer-events:none}
-.live .step{position:absolute;inset:0;visibility:hidden}
-.live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
-.live .step h3{white-space:nowrap;margin:0 0 14px;font-size:clamp(38px,4.8vw,92px)}
-.live .step p{margin:0;text-wrap:balance;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
-.live .step .recess{position:absolute;right:var(--pad);bottom:5vh;width:clamp(200px,21vw,360px)}
-.live .step .still{display:none}
-.live .stamp{display:block;visibility:hidden;position:absolute;right:3.4%;top:54%;padding:.2em .3em .16em;font-size:min(3.95vw,7.2vh);background:var(--led);color:var(--black);box-shadow:0 26px 60px rgba(0,0,0,.45)}
-.live .sheet{--d:1;display:block;visibility:hidden;position:absolute;background:#fbfaf5;box-shadow:0 30px 60px rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.3);will-change:transform}
-.sheet svg{display:block;width:100%;height:auto;font-family:Archivo,sans-serif;font-stretch:88%;fill:#1c2b3a}.sheet .ln{fill:none;stroke:#1c2b3a;stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:var(--d)}.sheet .hv{stroke-width:4.5}.sheet .dim{stroke:#c2502a;stroke-width:1.5}.sheet .fd{opacity:calc(1 - var(--d))}
-.live .drawing{width:min(47vw,84vh);right:30%;top:max(84px,11vh)}.live .permit{width:min(23vw,42vh);right:4.6%;top:max(100px,17vh)}
-.live .rail{display:grid;gap:7px;position:absolute;right:18px;top:calc(78px + 6vh);width:10px;height:34vh;grid-auto-rows:1fr}
-.rail i{background:rgba(120,116,108,.55);overflow:hidden}.rail i::after{content:"";display:block;height:100%;background:var(--led);transform:scaleY(var(--f,0));transform-origin:0 0}
-.real{display:none}.live .real{display:block;visibility:hidden;position:absolute;inset:0;overflow:hidden;background:#0b0a09}.real img{position:absolute;inset:0;transform-origin:42.5% 50%;will-change:transform}
-
-
 /* skyline: concrete columns rise ahead of the next section */
 .rise{position:relative;z-index:3}
 .sky{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:48vh;display:none;pointer-events:none}
@@ -95,7 +56,7 @@
 .lid::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(#e0ddd6,#55524d 20%,#2c2a27)}
 .story{padding:clamp(80px,12vh,150px) var(--pad);align-self:center}
 .story h2{color:#fff;font-size:clamp(38px,5.2vw,92px);margin-bottom:36px}
-.story p{max-width:52ch;margin-top:20px;font-size:clamp(18px,1.4vw,21px)}
+.story p{max-width:52ch;margin-top:20px;font-size:clamp(18px,1.4vw,21px)}.story a{color:#fff;font-weight:700;text-underline-offset:4px}
 
 /* contact: everything fits one screen, so spacing follows the screen's height */
 .contact{background:var(--black);--gap:clamp(12px,2.5vh,30px)}
@@ -136,11 +97,9 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
 #note:not(:empty){align-self:center;max-width:34ch;padding:14px var(--pad) 14px 0;color:var(--black);font-weight:700;font-size:17px;line-height:1.35}
 
 @media(max-width:800px){
- .wall .cast,.in .cast{top:84px;font-stretch:84%}.sub .bit{display:block}
- .foot{display:block;padding-bottom:60px}.hi{padding:16px var(--pad) 14px}.hi h2{font-size:clamp(18px,5.6vw,36px);font-stretch:88%}.hi p{margin-top:8px;font-size:16px;line-height:1.35}.cue{justify-content:space-between;max-width:none;padding:14px var(--pad);font-size:18px;background:#cfccc4}
+ .wall .cast{top:84px;font-stretch:84%}.sub .bit{display:block}
+ .foot{display:block;padding-bottom:60px}.hi{padding:16px var(--pad) 14px}.hi h2{font-size:clamp(18px,5.6vw,36px);font-stretch:88%}.hi p{margin-top:8px;font-size:16px;line-height:1.35}
 
- .live .say{right:0;width:auto;padding:22px var(--pad) 84px}.live .step h3{font-size:10.4vw;margin-bottom:12px}.live .step p{font-size:17px;min-height:3em}
- .live .step .recess{display:none}.live .stamp{right:5vw;top:calc(80px + 78vw);font-size:9vw}.live .drawing{width:88vw;right:6vw;top:80px}.live .permit{width:43vw;right:7vw;top:calc(80px + 41vw)}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
  .sky{height:34vh}
  /* services: the same menu as on a wide screen, turned on its side. All six fit one screen; tapping a row opens it */
  .services{padding:clamp(76px,11.5vh,100px) 0 60px;min-height:520px}.services h2{margin-bottom:clamp(12px,2.2vh,22px)}
