@@ -1,68 +1,59 @@
-// Generates seamless concrete textures: board-formed (wood plank marks) and smooth-cast.
-import fs from 'node:fs';
+// Draws the site's concrete: a smooth, even architectural finish, plain and as formwork panels with hairline joints
+// and tie holes. Both tile without a seam. Run: node scripts/make-concrete.mjs [output folder]
+// (concrete-smooth.jpg is older and rougher; only the footing in the 3D scenes uses it)
 import path from 'node:path';
-import zlib from 'node:zlib';
+import sharp from 'sharp';
 
-// node scripts/make-concrete.mjs [size] [output folder]
-const N = +process.argv[2] || 1024, Q = N / 1024, OUT = process.argv[3] || "assets/img/site";
-let seed = 7;
+const N = 2400, OUT = process.argv[2] || 'assets/img/site'; // shown at half this size, so it stays sharp on fine screens
+let seed = 11;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 
-function noise(fx, fy) { // tileable value noise
-  const g = Array.from({ length: fx * fy }, rnd);
-  const s = t => t * t * (3 - 2 * t);
+// gradient noise that repeats after N pixels, about -1 to 1. fx, fy: how many waves across and down
+function noise(fx, fy) {
+  const g = Array.from({ length: fx * fy }, () => { const a = rnd() * 6.2832; return [Math.cos(a), Math.sin(a)]; });
+  const f = t => t * t * t * (t * (t * 6 - 15) + 10), at = (i, j) => g[((j % fy + fy) % fy) * fx + (i % fx + fx) % fx];
   return (x, y) => {
-    const u = (x / N) * fx, v = (y / N) * fy;
-    const x0 = Math.floor(u) % fx, y0 = Math.floor(v) % fy;
-    const x1 = (x0 + 1) % fx, y1 = (y0 + 1) % fy;
-    const a = s(u - Math.floor(u)), b = s(v - Math.floor(v));
-    return (g[y0 * fx + x0] * (1 - a) + g[y0 * fx + x1] * a) * (1 - b) +
-           (g[y1 * fx + x0] * (1 - a) + g[y1 * fx + x1] * a) * b - 0.5;
+    const u = x / N * fx, v = y / N * fy, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = f(a), t = f(b);
+    const d = (p, q) => { const h = at(i + p, j + q); return h[0] * (a - p) + h[1] * (b - q); };
+    return 1.5 * ((d(0, 0) * (1 - s) + d(1, 0) * s) * (1 - t) + (d(0, 1) * (1 - s) + d(1, 1) * s) * t);
   };
 }
 
-function pits(img, count, maxR) {
-  for (let i = 0; i < count; i++) {
-    const cx = rnd() * N, cy = rnd() * N, r = (0.7 + rnd() ** 4 * maxR) * Q;
-    for (let y = -Math.ceil(r) - 1; y <= r + 2; y++) for (let x = -Math.ceil(r) - 1; x <= r + 1; x++) {
-      const d = Math.hypot(x, y) / r;
-      const k = ((Math.round(cy + y) + N) % N) * N + ((Math.round(cx + x) + N) % N);
-      if (d < 1) img[k] -= 58 * (1 - d * 0.5);
-      else if (d < 1.5 && y > 0) img[k] += 12;
+const warpX = noise(3, 3), warpY = noise(3, 3), cloud = [[3, 2, 5], [6, 5, 3.6], [13, 11, 2.6], [29, 27, 1.8]].map(([a, b, k]) => [noise(a, b), k]);
+const flow = noise(26, 3), flow2 = noise(70, 5), skin = noise(170, 170), fine = noise(600, 600);
+const wall = new Float32Array(N * N);
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const X = x + warpX(x, y) * 170, Y = y + warpY(x, y) * 170;
+  let v = flow(X, Y) * 1.6 + flow2(x, y) * .9 + skin(x, y) * 1.1 + fine(x, y) * 3 + (rnd() - .5) * 7;
+  for (const [n, k] of cloud) v += n(X, Y) * k;
+  wall[y * N + x] = v;
+}
+const put = (img, x, y, d) => { img[((y % N) + N) % N * N + ((x % N) + N) % N] += d; };
+// air bubbles: few, and no bigger than a pinhead
+for (let i = 0; i < 420; i++) { const cx = rnd() * N, cy = rnd() * N, r = 1 + rnd() ** 3 * 2; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const d = Math.hypot(x, y); if (d < r) put(wall, Math.round(cx + x), Math.round(cy + y), -20 * (1 - d / r * .6)); } }
+
+/* panels, two to a tile: 1200 x 600 on the page */
+const panels = Float32Array.from(wall), PH = N / 2;
+for (let p = 0; p < 2; p++) {
+  const tone = p ? -1.6 : 1.6;
+  for (let y = 0; y < PH; y++) for (let x = 0; x < N; x++) {
+    const e = Math.min(x, N - 1 - x, y, PH - 1 - y), k = (y + p * PH) * N + x;
+    panels[k] += tone - 5 * Math.exp(-e / 26); // cement darkens a little toward a joint
+    if (e < 1.5) panels[k] -= 58; else if (y < 4 && y >= 2 || x < 4 && x >= 2) panels[k] += 14; // the joint, and light on the edge under it
+  }
+  for (const tx of [1 / 6, 1 / 2, 5 / 6]) for (const ty of [1 / 4, 3 / 4]) {
+    const cx = Math.round(tx * N), cy = Math.round((p + ty) * PH), R = 13;
+    for (let y = -26; y <= 26; y++) for (let x = -26; x <= 26; x++) {
+      const d = Math.hypot(x, y), side = (x * .5 + y * .87) / R, edge = clamp(R + .5 - d);
+      put(panels, cx + x, cy + y, edge * (-46 + side * 26) + (d > R ? 10 * Math.max(0, side) * Math.exp(-(d - R) / 2.5) : 0) * (1 - edge));
     }
   }
 }
+function clamp(v) { return Math.max(0, Math.min(1, v)); }
 
-function png(img, file) {
-  const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
-  const crc = b => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const chunk = (t, d) => { const l = Buffer.alloc(4), e = Buffer.alloc(4), b = Buffer.concat([Buffer.from(t), d]); l.writeUInt32BE(d.length); e.writeUInt32BE(crc(b)); return Buffer.concat([l, b, e]); };
-  const head = Buffer.alloc(13); head.writeUInt32BE(N, 0); head.writeUInt32BE(N, 4); head[8] = 8; head[9] = 3;
-  const pal = Buffer.alloc(768); // slightly warm grays
-  for (let i = 0; i < 256; i++) { pal[i * 3] = Math.min(255, i + 2); pal[i * 3 + 1] = i; pal[i * 3 + 2] = Math.max(0, i - 6); }
-  const raw = Buffer.alloc(N * (N + 1));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) raw[y * (N + 1) + 1 + x] = Math.max(0, Math.min(255, Math.round(img[y * N + x] / 3) * 3));
-  fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('PLTE', pal), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
+async function save(img, name) {
+  const raw = Buffer.alloc(N * N * 3);
+  for (let i = 0; i < N * N; i++) for (let c = 0; c < 3; c++) raw[i * 3 + c] = Math.max(0, Math.min(255, Math.round(199 + [2, 0, -5][c] + img[i])));
+  await sharp(raw, { raw: { width: N, height: N, channels: 3 } }).webp({ quality: 80, smartSubsample: true }).toFile(path.join(OUT, name + '.webp'));
 }
-
-const stain = noise(4, 3), stain2 = noise(11, 9), mid = noise(48, 48), fine = noise(256, 256);
-
-const smooth = new Float32Array(N * N);
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
-  smooth[y * N + x] = 168 + stain(x, y) * 34 + stain2(x, y) * 20 + mid(x, y) * 10 + fine(x, y) * 12 + (rnd() - 0.5) * 10;
-pits(smooth, 520, 5);
-
-const planks = 8, W = N / planks;
-const tone = Array.from({ length: planks }, () => (rnd() - 0.5) * 26);
-const grain = noise(170, 5), grain2 = noise(341, 14), drip = noise(24, 2);
-const boards = new Float32Array(N * N);
-for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-  const p = Math.floor(x / W), e = x - p * W;
-  let v = 160 + tone[p] + grain(x, y) * 13 + grain2(x, y) * 10 + drip(x, y) * 16 + stain(x, y) * 26 + stain2(x, y) * 18 + mid(x, y) * 9 + fine(x, y) * 11 + (rnd() - 0.5) * 9;
-  if (e < 2 * Q) v -= 62; else if (e < 5 * Q) v += 20; else if (e > W - 4 * Q) v -= 16;
-  boards[y * N + x] = v;
-}
-pits(boards, 260, 4);
-
-png(smooth, path.join(OUT, 'concrete-smooth.png'));
-png(boards, path.join(OUT, 'concrete-boards.png'));
+await Promise.all([save(wall, 'concrete'), save(panels, 'concrete-panels')]);
