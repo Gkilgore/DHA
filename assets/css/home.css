@@ -30,10 +30,12 @@
 .step h3{font-size:clamp(28px,2.6vw,42px);margin-bottom:14px}
 .step p{max-width:34ch;font-weight:650;font-size:20px;line-height:1.4;margin-bottom:22px}
 .step .recess{border-width:16px;aspect-ratio:4/3}.step .recess img{width:100%;margin:0}
-.build canvas,.stamp,.rail,.night{display:none}
+.build canvas,.stamp,.sheet,.rail,.night{display:none}
 .live{height:100vh;height:100svh;overflow:hidden;--night:0}
+.hero-stage,.live{touch-action:pinch-zoom} /* swipes here are read by home.js; the browser's own scrolling would add its momentum on top */
 .live .night{display:block;position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,#26201b,#0b0a09 70%);opacity:var(--night)}
-.live canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.live canvas{opacity:0;transition:opacity .4s;display:block;position:absolute;inset:0;width:100%;height:100%}
+.live canvas.ready{opacity:1;transform:rotate(.001deg)} /* the turn is far too small to see; without it Chrome can leave out a strip of the picture when a solid bar covers its bottom edge */
 .live .steps{z-index:1;display:block;padding:0;position:absolute;inset:0;pointer-events:none}
 .live .step{position:absolute;inset:0;visibility:hidden}
 .live .say{position:absolute;left:0;bottom:0;background:var(--black);color:#fff;padding:36px clamp(28px,3.4vw,56px) 34px var(--pad);width:min-content;min-width:32vw;transform:translateY(101%)}
@@ -41,7 +43,10 @@
 .live .step p{margin:0;text-wrap:balance;max-width:36ch;font-size:clamp(18px,1.5vw,22px)}
 .live .step .recess{position:absolute;right:var(--pad);bottom:5vh;width:clamp(200px,21vw,360px)}
 .live .step .still{display:none}
-.live .stamp{display:block;visibility:hidden;position:absolute;left:62%;top:37%;margin:-.7em 0 0 -3.1em;padding:.2em .3em .16em;font-size:clamp(40px,7vw,120px);background:var(--led);color:var(--black);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.live .stamp{display:block;visibility:hidden;position:absolute;right:3.4%;top:54%;padding:.2em .3em .16em;font-size:min(3.95vw,7.2vh);background:var(--led);color:var(--black);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.live .sheet{--d:1;display:block;visibility:hidden;position:absolute;background:#fbfaf5;box-shadow:0 30px 60px rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.3);will-change:transform}
+.sheet svg{display:block;width:100%;height:auto;font-family:Archivo,sans-serif;font-stretch:88%;fill:#1c2b3a}.sheet .ln{fill:none;stroke:#1c2b3a;stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:var(--d)}.sheet .hv{stroke-width:4.5}.sheet .dim{stroke:#c2502a;stroke-width:1.5}.sheet .fd{opacity:calc(1 - var(--d))}
+.live .drawing{width:min(47vw,84vh);right:30%;top:max(84px,11vh)}.live .permit{width:min(23vw,42vh);right:4.6%;top:max(100px,17vh)}
 .live .rail{display:grid;gap:7px;position:absolute;right:18px;top:calc(78px + 6vh);width:10px;height:34vh;grid-auto-rows:1fr}
 .rail i{background:rgba(120,116,108,.55);overflow:hidden}.rail i::after{content:"";display:block;height:100%;background:var(--led);transform:scaleY(var(--f,0));transform-origin:0 0}
 .real{display:none}.live .real{display:block;visibility:hidden;position:absolute;inset:0;overflow:hidden;background:#0b0a09}.real img{position:absolute;inset:0;transform-origin:42.5% 50%;will-change:transform}
@@ -135,14 +140,24 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
  .foot{display:block;padding-bottom:60px}.hi{padding:16px var(--pad) 14px}.hi h2{font-size:clamp(18px,5.6vw,36px);font-stretch:88%}.hi p{margin-top:8px;font-size:16px;line-height:1.35}.cue{justify-content:space-between;max-width:none;padding:14px var(--pad);font-size:18px;background:#cfccc4}
 
  .live .say{right:0;width:auto;padding:22px var(--pad) 84px}.live .step h3{font-size:10.4vw;margin-bottom:12px}.live .step p{font-size:17px;min-height:3em}
- .live .step .recess{display:none}.live .stamp{left:50%;top:32%;font-size:15vw}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
+ .live .step .recess{display:none}.live .stamp{right:5vw;top:calc(80px + 78vw);font-size:9vw}.live .drawing{width:88vw;right:6vw;top:80px}.live .permit{width:43vw;right:7vw;top:calc(80px + 41vw)}.live .real img{top:12%;height:56%;object-position:31% 50%;transform-origin:50% 50%}.live .rail{top:76px;height:26vh;right:10px;width:7px}
  .sky{height:34vh}
- .services{display:block;height:auto;padding-top:104px}.services h2{margin-bottom:32px}
- .fins{display:block;height:auto}.fin{height:80vw}.fin img{width:100%;object-position:50% 12%}.fin .v{display:none}.fin .h{opacity:1;transform:none;left:20px;bottom:20px;width:80vw}.fin a::after{display:none}
- .gallery{padding:88px 0 72px}
- .track{display:block;height:auto;width:auto;padding:0 var(--pad)}.track h2{margin:0 0 36px;font-size:17vw}
- .work,.w2,.w3,.w4{margin:0 0 48px}.work .recess{width:100%;height:66vw}
- .family{grid-template-columns:1fr}
+ /* services: the same menu as on a wide screen, turned on its side. All six fit one screen; tapping a row opens it */
+ .services{padding:clamp(76px,11.5vh,100px) 0 60px;min-height:520px}.services h2{margin-bottom:clamp(12px,2.2vh,22px)}
+ .fins{flex-direction:column}.fin{transform-origin:50% 0}.fin.on{flex-grow:4.2}
+ .fin a{border-left:0;border-top:9px solid;border-image:url(../img/site/concrete-boards.jpg) 360 0 0 0 stretch}
+ .fin img{width:100%;height:max(260px,40vh);object-fit:cover;object-position:50% 20%}
+ .fin a::before{background:linear-gradient(transparent 12%,rgba(10,9,8,.8) 62%,rgba(10,9,8,.94))}.fin a::after{opacity:.66}
+ .fin .v{inset:0 var(--pad);display:flex;align-items:center;justify-content:space-between;writing-mode:horizontal-tb;transform:none;font-size:clamp(21px,6.4vw,34px)}
+ .fin .v::after{content:"+";font-size:1.25em;font-stretch:100%;color:var(--led)}
+ .fin .h{left:var(--pad);right:var(--pad);bottom:16px;width:auto;font-size:16px;line-height:1.35}.fin .h strong{font-size:clamp(27px,8vw,44px);margin-bottom:8px}
+ .fin .h::after{content:"See more";display:block;width:max-content;margin-top:8px;font-weight:750;border-bottom:3px solid var(--led)}
+ /* our work: one screen, swiped sideways. The heading and the button stay put while the photos move */
+ .gallery{overflow:hidden;height:100vh;height:100svh;min-height:520px}
+ .track{position:static;width:auto;height:100%;padding:calc(clamp(76px,11.5vh,100px) + 13vw) var(--pad) 136px;gap:14px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);overscroll-behavior-x:contain;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
+ .track h2{position:absolute;left:var(--pad);top:clamp(76px,11.5vh,100px);margin:0;font-size:12.5vw}.track h2 br{display:none}.track .btn{position:absolute;left:var(--pad);bottom:78px}
+ .work,.w2,.w3,.w4{margin:0;width:80vw;scroll-snap-align:start}.work .recess{width:100%;height:min(42vh,70vw)}.work strong{margin-top:14px}.work .d{display:block;min-height:3em}
+ .family{grid-template-columns:1fr;grid-template-rows:minmax(130px,1fr) auto;min-height:100svh}.story{padding:clamp(20px,4vh,34px) var(--pad) 82px}.story h2{margin-bottom:clamp(12px,2.2vh,20px);font-size:clamp(30px,9.4vw,60px)}.story p{margin-top:clamp(8px,1.4vh,12px);font-size:clamp(15.5px,2.1vh,18px);line-height:1.4}
  .contact{--gap:clamp(8px,1.8vh,18px)}.quote{display:flex;flex-direction:column;min-height:0;padding-top:62px}
  form{order:-1;--in:var(--pad);min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding-top:clamp(4px,1.4vh,18px);column-gap:18px;grid-template-rows:auto auto auto 1fr auto}
  form>.third{grid-column:span 3}form>.mail{grid-column:1/-1}
@@ -150,7 +165,7 @@ form>.go{grid-column:1/-1;margin:0 calc(-1*var(--pad)) 0 calc(-1*var(--in));disp
  form label.f,legend,.err{font-size:14px;line-height:18px}.ln input,.ln textarea{font-size:17px;padding:4px 0 7px}.ln textarea{min-height:56px}
  .go button{min-height:60px;font-stretch:100%}.side{padding:44px var(--pad) 84px}.led{max-width:none}.callbar{transition:transform .3s}.callbar.away{transform:translateY(101%)}
  #note:not(:empty){max-width:58vw;padding:8px var(--pad) 8px 0;font-size:14px}
- .hoist{min-height:0;height:88vw}
+ .hoist{min-height:0}
 }
 @media(min-width:801px) and (max-width:1150px){
  form>.third{grid-column:span 3}form>.mail{grid-column:1/-1}.pick{grid-template-columns:1fr 1fr}form{grid-template-rows:auto auto auto 1fr auto}

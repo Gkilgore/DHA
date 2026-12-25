@@ -15,3 +15,9 @@ test('turning a mouse wheel is one gesture until it pauses', () => {
   assert.equal(count([...spin(0, 3, 60), ...spin(700, 3, 60)]), 2);
 });
 test('turning back is a new gesture at once', () => assert.equal(count([[0, 100], [100, 100], [180, -100]]), 2));
+test('a page that freezes in the middle of a flick does not split it', () => {
+  for (const freeze of [300, 450, 600]) { const g = gestures(), list = glide(0, 2000, .2), from = 700, to = from + freeze; let n = 0, sum = 0;
+    for (const [t, d] of list) { if (t > from && t < to) { sum += d; continue; } n += g(t, d + sum, sum ? freeze : 0) ? 1 : 0; sum = 0; }
+    assert.equal(n, 1, `frozen for ${freeze}`); }
+});
+test('on a page that is always slow, a pause still ends a gesture', () => { const g = gestures(); let n = 0; for (const t of [0, 1200, 2400]) n += g(t, 100, 1200) ? 1 : 0; assert.equal(n, 3); });

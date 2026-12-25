@@ -1,5 +1,5 @@
 // The homepage. Needs GSAP, ScrollTrigger and SplitText; without them the page is still readable.
-import { createScene, storyboard, startState, STEPS, STOPS } from 'build-scene';
+import { createScene, storyboard, startState, STEPS, PUSH, PHOTO, STOPS } from 'build-scene';
 import { setUpForm } from 'quote-form';
 import { gestures } from 'gesture';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -42,14 +42,18 @@ function drawLed() {
 }
 const rollLed = () => gsap.fromTo(led, { p: 0 }, { p: 1, duration: 1.7, ease: 'none', overwrite: true, onUpdate: drawLed });
 
-/* Services: hover or focus opens a fin */
+/* Services: hover or focus opens a fin; on a phone a tap opens it and a second tap follows the link */
 const fins = $$('.fin');
 const wide = matchMedia('(min-width:801px)');
 function openFin(f, t = .8) {
   fins.forEach(x => x.classList.toggle('on', x === f));
-  if (window.gsap && wide.matches) gsap.to(fins, { flexGrow: (i, x) => x === f ? 5.2 : 1, duration: t, ease: 'expo.out', overwrite: 'auto' });
+  if (window.gsap) gsap.to(fins, { flexGrow: (i, x) => x === f ? (wide.matches ? 5.2 : 4.2) : 1, duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : t, ease: 'expo.out', overwrite: 'auto' });
 }
-fins.forEach(f => { f.addEventListener('mouseenter', () => openFin(f)); f.addEventListener('focusin', () => openFin(f)); });
+fins.forEach(f => {
+  let shut = false; f.addEventListener('pointerdown', () => { shut = !f.classList.contains('on'); });
+  f.addEventListener('mouseenter', () => wide.matches && openFin(f)); f.addEventListener('focusin', () => openFin(f));
+  f.addEventListener('click', e => { if (shut && !wide.matches) { e.preventDefault(); openFin(f); } shut = false; });
+});
 
 document.fonts.ready.then(() => {
   fit(); drawLed();
@@ -69,17 +73,19 @@ document.fonts.ready.then(() => {
        the top of every other section. A wheel flick, swipe or arrow key goes to the next place. Sections taller than
        the screen scroll normally until their edge. Dragging the scrollbar works too: every place has a real position. */
     const decks = []; let gone = false, locked = 0, lastT = 0, coast = 180, ride = null;
-    const clock = () => performance.now();
+    const clock = () => performance.now(), tall = () => site.offsetHeight || innerHeight; // the stage's height, which stays put when a phone's address bar comes and goes
+    let beat = clock(), frozen = 0, seen = 0; const pulse = n => { if (n - beat > 50) frozen += n - beat; beat = n; raf = requestAnimationFrame(pulse); }; let raf = requestAnimationFrame(pulse); off.push(() => cancelAnimationFrame(raf));
+    const busy = () => { const now = frozen + Math.max(0, clock() - beat - 50), b = now - seen; seen = now; return b; };
     function deck(trigger, n, { gap = .35, tail = 0, play }) {
-      const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * innerHeight,
+      const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * tall(),
         go(k, hold = 900) { if (k === d.i) return; const from = d.i; d.i = k; locked = clock() + hold; play(k, from); },
         step(k) { d.go(k); scrollTo(0, d.pos(d.i)); } };
-      d.st = ScrollTrigger.create({ trigger, start: 'top top', end: () => '+=' + (((n - 1) * gap + tail) * innerHeight + 4), pin: true,
+      d.st = ScrollTrigger.create({ trigger, start: 'top top', end: () => '+=' + (((n - 1) * gap + tail) * tall() + 4), pin: true,
         onEnter: () => { if (!ride) locked = Math.max(locked, clock() + 500); },
         onUpdate: t => {
-          const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * innerHeight)));
+          const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * tall())));
           if (k === d.i) return;
-          if (!ride && clock() - lastT < coast) { if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
+          if (!ride && clock() - lastT < coast) { if (coast > 1000) lastT = clock(); if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
         },
         onLeave: () => d.go(n - 1, 0), onLeaveBack: () => d.go(0, 0) });
       decks.push(d); return d;
@@ -88,9 +94,9 @@ document.fonts.ready.then(() => {
 
     let places = [];
     const chart = () => {
-      const flat = [...(webgl ? [] : ['.hero-stage', '.build']), '.services', ...(big ? ['.family', '.contact'] : [])].map(q => {
+      const flat = [...(webgl ? [] : ['.hero-stage', '.build']), '.services', ...(big ? [] : ['.gallery']), '.family', '.contact'].map(q => {
         const r = $(q).getBoundingClientRect(), y = Math.round(r.top + scrollY), over = r.height - innerHeight;
-        return { y, last: q === (big ? '.contact' : '.services'), end: over > 24 ? y + over : y };
+        return { y, last: q === '.contact', end: over > 24 ? y + over : y };
       });
       places = decks.flatMap(d => Array.from({ length: d.n }, (_, k) => ({ y: d.pos(k), end: d.pos(k), d, k }))).concat(flat).sort((a, b) => a.y - b.y);
     };
@@ -104,7 +110,8 @@ document.fonts.ready.then(() => {
       return room > 3 ? { room } : places[i + way];
     }
     function travel(p, way) {
-      const d = here(); if (d && p.d === d) return d.step(p.k);
+      const d = here(); if (way > 0 && d && d.hurry && d.hurry()) { locked = clock() + 750; return; } // still playing: finish this step first, so two steps never run together
+      if (d && p.d === d) return d.step(p.k);
       const at = { y: scrollY }, to = way > 0 ? p.y : endOf(p);
       ride = gsap.to(at, { y: to, duration: clamp(.75, 1.45, .45 + Math.abs(to - at.y) / innerHeight * .6), ease: 'power2.inOut',
         onUpdate: () => { scrollTo(0, at.y); ScrollTrigger.update(); }, onComplete: () => { ride = null; locked = clock() + 250; } });
@@ -116,7 +123,7 @@ document.fonts.ready.then(() => {
     on('wheel', e => {
       if (e.ctrlKey || !e.deltaY) return;
       const delta = e.deltaY * (e.deltaMode ? 30 : 1), size = Math.abs(delta), way = Math.sign(delta), t = clock();
-      if (isNew(e.timeStamp, delta)) spent = '';
+      if (isNew(e.timeStamp, delta, busy())) spent = '';
       lastT = t; coast = 300;
       const stop = () => { if (e.cancelable) e.preventDefault(); };
       if (ride) { spent = 'step'; return stop(); }
@@ -131,13 +138,15 @@ document.fonts.ready.then(() => {
       spent ||= 'step'; if (d && Math.abs(scrollY - d.pos(d.i)) > 1) scrollTo(0, d.pos(d.i));
     }, { passive: false });
 
-    let ty = 0, used = false, free = false;
-    on('touchstart', e => { ty = e.touches[0].clientY; used = free = false; }, { passive: true });
+    let tx = 0, ty = 0, used = false, free = false;
+    on('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; used = free = false; }, { passive: true });
     on('touchmove', e => {
       lastT = clock(); coast = 1500; const stop = () => { if (e.cancelable) e.preventDefault(); };
       if (ride || used) return stop();
-      if (free || e.touches.length > 1) return;
-      const dy = ty - e.touches[0].clientY, way = Math.sign(dy); if (!way) return;
+      if (free || e.touches.length > 1 || document.activeElement.closest('form')) return;
+      const dy = ty - e.touches[0].clientY, way = Math.sign(dy);
+      if (!big && !here() && e.target.closest('.track') && Math.abs(tx - e.touches[0].clientX) > Math.abs(dy)) { free = true; return; } // sideways through the photos
+      if (!way) { if (here()) stop(); return; } // a swipe that starts out sideways
       const p = ahead(way); if (!p || p.room) { free = true; return; }
       stop(); if (Math.abs(dy) > 24 && clock() > locked - 500) { used = true; travel(p, way); }
     }, { passive: false });
@@ -202,20 +211,21 @@ document.fonts.ready.then(() => {
           gsap.fromTo(rest[i], { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .4, stagger: .1, overwrite: true });
         }
       };
-      const story = storyboard(gsap, S, site, $('.stamp'), $('.real'));
+      const story = storyboard(gsap, S, site, $('.stamp'), $('.real'), $$('.sheet'));
       const draw = () => {
         const t = story.time(); dirty = true;
         let i = STEPS.length - 1; while (i > 0 && t < STEPS[i]) i--;
-        show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], 7.4) - STEPS[k]))));
+        show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], PUSH) - STEPS[k]))));
       };
-      const play = (k, wait) => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 4.9, far * 1.6) : clamp(.6, 1.5, -far * .8), delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
+      let run; const play = (k, wait) => { const far = STOPS[k] - story.time(), duration = far > 0 ? clamp(.8, 6.2, far * (k ? 2 : 3.2)) : clamp(.6, 1.5, -far * .8); run = gsap.to(story, { time: STOPS[k], duration, delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
       // stop 0 is the welcome wall; stops 1 to 6 are the steps of the job
       closed = () => { gsap.killTweensOf(story); story.time(0); draw(); show(-1); };
-      deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) return wallOpen(false); if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
+      const job = deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) { if (run) run.kill(); run = null; return wallOpen(false); } if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
+      job.hurry = () => { const left = run && run.isActive() ? (run.duration() - run.time()) / run.timeScale() : 0; if (left < .6) return false; run.timeScale(run.timeScale() * left / .55); return true; };
 
       let prev = 0, avg = 16, seen = 0, calmAt = 0, before = 0, settled = false;
       const tick = () => {
-        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || story.time() > 8.25) { prev = 0; return; }
+        const r = scene3d && (dirty || scene3d.soft) && site.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight || story.time() > PHOTO) { prev = 0; return; }
         const t = clock();
         if (!dirty) { prev = 0; if (t > calmAt) scene3d.apply(true); return; }
         dirty = false; calmAt = t + 110;
@@ -227,12 +237,12 @@ document.fonts.ready.then(() => {
       };
       gsap.ticker.add(tick); off.push(() => gsap.ticker.remove(tick));
       createScene($('canvas', site), S, { photo: 'assets/img/site/flag.jpg', logo: 'assets/img/dha/DHA_Logo.png', concrete: 'assets/img/site/concrete-smooth.jpg', calm })
-        .then(x => { if (gone) return x.dispose(); scene3d = x; dirty = true; }).catch(e => console.error('3D scene unavailable', e));
+        .then(x => { if (gone) return x.dispose(); scene3d = x; dirty = true; $('canvas', site).classList.add('ready'); }).catch(e => console.error('3D scene unavailable', e));
     }
 
     /* SKYLINES: columns stand up in front of the next section, then settle flat */
     const heights = [.34, .82, .5, 1, .28, .68, .42, .9];
-    const sky = el => { for (let i = 0; i < (big ? 8 : 5); i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => heights[i] }, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
+    const sky = (el, flat) => { for (let i = 0; i < (big ? 8 : 5); i++) el.append(document.createElement('i')); el.classList.add('on'); gsap.fromTo(el.children, { scaleY: i => flat ? 0 : heights[i] }, { ...(flat ? { keyframes: { scaleY: i => [0, heights[i], 0] } } : { scaleY: 0 }), ease: 'none', scrollTrigger: { trigger: el.parentNode, start: () => flat ? 'top bottom' : 'top bottom+=' + el.offsetHeight, end: 'top 6%', scrub: true } }); };
     sky($('.services > .sky'));
 
     /* HEADINGS: lines rise out of the slab */
@@ -241,7 +251,7 @@ document.fonts.ready.then(() => {
 
     /* SERVICES: louvres swing open */
     if (big) gsap.from(fins, { rotationY: -88, duration: 1.3, ease: 'expo.out', stagger: .09, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 78%' } });
-    else fins.forEach(f => gsap.from($('img', f), { scale: 1.3, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: f, start: 'top 85%' } }));
+    else gsap.from(fins, { rotationX: -88, duration: 1, ease: 'expo.out', stagger: .07, clearProps: 'transform', scrollTrigger: { trigger: '.fins', start: 'top 70%' } });
 
     /* WORK: each scroll glides to the next windows in the wall */
     if (big) {
@@ -255,10 +265,10 @@ document.fonts.ready.then(() => {
         gsap.to(imgs, { xPercent: 5 - k * 5, duration: 1.45, ease: 'power3.inOut', overwrite: 'auto' });
       } });
       $$('.work,.track .btn').forEach((a, i) => a.addEventListener('focus', () => { $('.gallery').scrollLeft = 0; if (a.matches(':focus-visible')) work.step([0, 1, 1, 2, 2][i]); }));
-    } else $$('.work').forEach(w => gsap.from($('.recess', w), { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', scrollTrigger: { trigger: w, start: 'top 80%' } }));
+    } else gsap.from('.work .recess', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', stagger: .12, scrollTrigger: { trigger: '.gallery', start: 'top 45%' } });
 
     /* FAMILY: hoist the slab off the photo, then pan from the truck to the scoreboard */
-    sky($('.family > .sky'));
+    sky($('.family > .sky'), !big); // on a phone they stay down until the swipe, or they would cover the All projects button
     const box = $('.hoist'), photo = $('img', box); box.classList.add('pan');
     gsap.timeline({ scrollTrigger: { trigger: box, start: 'top 45%' } })
       .to('.lid', { yPercent: -106, duration: 1.5, ease: 'power3.inOut' })

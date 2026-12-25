@@ -122,3 +122,9 @@ None of these stop the build. Each just keeps its item off the site until answer
 - The About section describes the company, not the people.
 - The welcome wall opens straight onto the job site; there is no silent photo stop, and the last photo keeps its caption.
 - The 3D scene does not react to the mouse.
+- The job site is now a school field: grass, track, stands, fence, trees and school. No light poles, because DHA does not install lighting.
+- DHA's digger truck, modelled on photos of the real one, backs in, drills, sets the rebar and posts, hangs the board and drives off. It does not pour: a hired concrete truck backs in and does that. A flatbed brings the board. A crew of three stands by.
+- On narrow screens the camera moves back to fit the work, but never lower. `tests/scene.test.mjs` checks its height through the whole animation on 13 screen shapes.
+- Site & Permits shows a sheet of engineering drawings and a building permit, both generic: letters for dimensions, no town, job or engineer named.
+- On phones Services is a one-screen menu (a tap opens a row, a second tap follows it), Our work is one screen swiped sideways, and one swipe moves one section all the way down the page.
+- Each step of the animation comes to rest before the next one starts. A flick while a step is still playing finishes that step quickly; the next flick moves on.
