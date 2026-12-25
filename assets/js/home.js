@@ -69,17 +69,19 @@ document.fonts.ready.then(() => {
        the top of every other section. A wheel flick, swipe or arrow key goes to the next place. Sections taller than
        the screen scroll normally until their edge. Dragging the scrollbar works too: every place has a real position. */
     const decks = []; let gone = false, locked = 0, lastT = 0, coast = 180, ride = null;
-    const clock = () => performance.now();
+    const clock = () => performance.now(), tall = () => site.offsetHeight || innerHeight; // the stage's height, which stays put when a phone's address bar comes and goes
+    let beat = clock(), frozen = 0, seen = 0; const pulse = n => { if (n - beat > 50) frozen += n - beat; beat = n; raf = requestAnimationFrame(pulse); }; let raf = requestAnimationFrame(pulse); off.push(() => cancelAnimationFrame(raf));
+    const busy = () => { const now = frozen + Math.max(0, clock() - beat - 50), b = now - seen; seen = now; return b; };
     function deck(trigger, n, { gap = .35, tail = 0, play }) {
-      const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * innerHeight,
+      const d = { n, i: 0, el: $(trigger), pos: k => d.st.start + 2 + k * gap * tall(),
         go(k, hold = 900) { if (k === d.i) return; const from = d.i; d.i = k; locked = clock() + hold; play(k, from); },
         step(k) { d.go(k); scrollTo(0, d.pos(d.i)); } };
-      d.st = ScrollTrigger.create({ trigger, start: 'top top', end: () => '+=' + (((n - 1) * gap + tail) * innerHeight + 4), pin: true,
+      d.st = ScrollTrigger.create({ trigger, start: 'top top', end: () => '+=' + (((n - 1) * gap + tail) * tall() + 4), pin: true,
         onEnter: () => { if (!ride) locked = Math.max(locked, clock() + 500); },
         onUpdate: t => {
-          const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * innerHeight)));
+          const y = t.scroll(), k = clamp(0, n - 1, Math.round((y - t.start - 2) / (gap * tall())));
           if (k === d.i) return;
-          if (!ride && clock() - lastT < coast) { if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
+          if (!ride && clock() - lastT < coast) { if (coast > 1000) lastT = clock(); if (y < d.pos(n - 1) + 4) scrollTo(0, d.pos(d.i)); } else d.go(k);
         },
         onLeave: () => d.go(n - 1, 0), onLeaveBack: () => d.go(0, 0) });
       decks.push(d); return d;
@@ -104,7 +106,8 @@ document.fonts.ready.then(() => {
       return room > 3 ? { room } : places[i + way];
     }
     function travel(p, way) {
-      const d = here(); if (d && p.d === d) return d.step(p.k);
+      const d = here(); if (way > 0 && d && d.hurry && d.hurry()) { locked = clock() + 750; return; } // still playing: finish this step first, so two steps never run together
+      if (d && p.d === d) return d.step(p.k);
       const at = { y: scrollY }, to = way > 0 ? p.y : endOf(p);
       ride = gsap.to(at, { y: to, duration: clamp(.75, 1.45, .45 + Math.abs(to - at.y) / innerHeight * .6), ease: 'power2.inOut',
         onUpdate: () => { scrollTo(0, at.y); ScrollTrigger.update(); }, onComplete: () => { ride = null; locked = clock() + 250; } });
@@ -116,7 +119,7 @@ document.fonts.ready.then(() => {
     on('wheel', e => {
       if (e.ctrlKey || !e.deltaY) return;
       const delta = e.deltaY * (e.deltaMode ? 30 : 1), size = Math.abs(delta), way = Math.sign(delta), t = clock();
-      if (isNew(e.timeStamp, delta)) spent = '';
+      if (isNew(e.timeStamp, delta, busy())) spent = '';
       lastT = t; coast = 300;
       const stop = () => { if (e.cancelable) e.preventDefault(); };
       if (ride) { spent = 'step'; return stop(); }
@@ -202,16 +205,17 @@ document.fonts.ready.then(() => {
           gsap.fromTo(rest[i], { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .4, stagger: .1, overwrite: true });
         }
       };
-      const story = storyboard(gsap, S, site, $('.stamp'), $('.real'));
+      const story = storyboard(gsap, S, site, $('.stamp'), $('.real'), $$('.sheet'));
       const draw = () => {
         const t = story.time(); dirty = true;
         let i = STEPS.length - 1; while (i > 0 && t < STEPS[i]) i--;
         show(i); segs.forEach((g, k) => g.style.setProperty('--f', clamp(0, 1, (t - STEPS[k]) / (Math.min(STOPS[k], PUSH) - STEPS[k]))));
       };
-      const play = (k, wait) => { const far = STOPS[k] - story.time(); gsap.to(story, { time: STOPS[k], duration: far > 0 ? clamp(.8, 6.2, far * 2) : clamp(.6, 1.5, -far * .8), delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
+      let run; const play = (k, wait) => { const far = STOPS[k] - story.time(), duration = far > 0 ? clamp(.8, 6.2, far * (k ? 2 : 3.2)) : clamp(.6, 1.5, -far * .8); run = gsap.to(story, { time: STOPS[k], duration, delay: wait, ease: 'sine.inOut', overwrite: true, onUpdate: draw }); };
       // stop 0 is the welcome wall; stops 1 to 6 are the steps of the job
       closed = () => { gsap.killTweensOf(story); story.time(0); draw(); show(-1); };
-      deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) return wallOpen(false); if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
+      const job = deck('.build', 7, { tail: .5, play: (k, from) => { if (!k) { if (run) run.kill(); run = null; return wallOpen(false); } if (!from) wallOpen(true); play(k - 1, from ? 0 : .45); } });
+      job.hurry = () => { const left = run && run.isActive() ? (run.duration() - run.time()) / run.timeScale() : 0; if (left < .6) return false; run.timeScale(run.timeScale() * left / .55); return true; };
 
       let prev = 0, avg = 16, seen = 0, calmAt = 0, before = 0, settled = false;
       const tick = () => {

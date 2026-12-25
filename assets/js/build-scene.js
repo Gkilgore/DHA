@@ -373,7 +373,8 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
   resize();
   await renderer.compileAsync(scene, camera);
   // draw everything once up front so nothing stutters the first time it appears
-  const keep = { ...state }; Object.assign(state, { draw: 1, dig: .5, mats: 1, rebar: .9, p0: .9, p1: .9, p2: .9, pour: .5, stream: 1, mix: 0, chute: 1, haul: 0, away: 0, boom: 1, auger: 0, job: 5.9, hang: .1, wire: .5, on: .5 }); apply();
+  const keep = { ...state }; Object.assign(state, { draw: 1, dig: .5, mats: 1, rebar: .9, p0: .9, p1: .9, p2: .9, pour: .5, stream: 1, mix: 0, chute: 1, haul: 0, away: 0, boom: 1, auger: 0, job: 5.9, hang: .1, wire: .5, on: .5 });
+  const culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); apply(); for (const o of culled) o.frustumCulled = true; // also what the camera can't see yet
   Object.assign(state, keep); apply();
   return { apply, resize, slower, restore, get pace() { return pace; }, get soft() { return shown < full(); }, dispose() { renderer.dispose(); } };
 }
@@ -382,13 +383,15 @@ export async function createScene(canvas, state, { photo, logo, concrete, calm }
 export const STEPS = [0, 1.45, 3.75, 6.2, 8.15, 10.7, 12.65];
 export const STOPS = [1.28, 3.6, 6, 7.9, 10.5, 14.1];
 export const PUSH = 12.5, PHOTO = 13.35; // when the camera dives into the screen, and when the photo covers the scene
-export function storyboard(gsap, S, stage, stamp, real) {
+export function storyboard(gsap, S, stage, stamp, real, sheets = []) {
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   const cam = (o, at, dur, ease = 'power2.inOut') => tl.to(S, { ...o, duration: dur, ease }, at);
   const to = (o, at, duration, ease = 'none') => tl.to(S, { ...o, duration, ease }, at);
   const hit = at => tl.fromTo(S, { shake: 1 }, { shake: 0, duration: .22, ease: 'power2.out', immediateRender: false }, at);
-  // 1 plan and permit, drawn on the grass
-  to({ draw: 1 }, .02, .8); to({ pick: 1 }, .8, .15);
+  // 1 the plan is drawn on the grass; the engineering drawings and the permit come in on paper, and the permit is stamped
+  to({ draw: 1 }, .02, .5); to({ pick: 1 }, .46, .1);
+  sheets.forEach((el, i) => { const t = [.42, .66][i]; tl.fromTo(el, { autoAlpha: 0, yPercent: -40, scale: 1.25, rotation: [-9, 13][i] }, { autoAlpha: 1, yPercent: 0, scale: 1, rotation: [-2.2, 3.4][i], duration: .16, ease: 'power3.out' }, t)
+    .fromTo(el, { '--d': 1 }, { '--d': 0, duration: [.42, .24][i] }, t + .08).to(el, { autoAlpha: 0, yPercent: -70, rotation: [-12, 14][i], duration: .16, ease: 'power2.in' }, 1.31 + i * .03); });
   tl.fromTo(stamp, { autoAlpha: 0, scale: 3.4, rotation: -22 }, { autoAlpha: 1, scale: 1, rotation: -9, duration: .13, ease: 'power4.in' }, .95);
   hit(1.08);
   tl.to(stamp, { autoAlpha: 0, yPercent: -160, duration: .14, ease: 'power2.in' }, 1.32);

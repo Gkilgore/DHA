@@ -125,3 +125,5 @@ None of these stop the build. Each just keeps its item off the site until answer
 - The job site is now a school field: grass, track, stands, fence, trees and school. No light poles, because DHA does not install lighting.
 - DHA's digger truck, modelled on photos of the real one, backs in, drills, sets the rebar and posts, hangs the board and drives off. It does not pour: a hired concrete truck backs in and does that. A flatbed brings the board. A crew of three stands by.
 - On narrow screens the camera moves back to fit the work, but never lower. `tests/scene.test.mjs` checks its height through the whole animation on 13 screen shapes.
+- Site & Permits shows a sheet of engineering drawings and a building permit, both generic: letters for dimensions, no town, job or engineer named.
+- Each step of the animation comes to rest before the next one starts. A flick while a step is still playing finishes that step quickly; the next flick moves on.
