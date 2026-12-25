@@ -31,6 +31,6 @@ test('one h1, a title, a description, an address and the ads tag on every page',
 test('wording the site should never use again', () => each((html, f) => assert.doesNotMatch(html, /northeast|vision|to life|seamless|state-of-the-art|elevate|cutting-edge|thrilled|solutions|decades|still standing|installed right/i, f)));
 test('the site never offers lighting: DHA does not install it', () => each((html, f) => assert.doesNotMatch(html, /lighting|stadium lights|floodlight|NGU|Service-details_Lights/i, f)));
 test('facts stay with the right project', () => { const h = all.get('portfolio_Sites/portfolio_Harrisville_VB.html'); assert.doesNotMatch(h, /Cape May|2023/); });
-test('all 120 archive photos are on the projects page', () => assert.equal(all.get('portfolio.html').match(/data-type="filter-/g).length, 120));
+test('all 116 archive photos are on the projects page', () => assert.equal(all.get('portfolio.html').match(/data-type="filter-/g).length, 116));
 test('photo names never collide', () => { const s = usedImages().map(slug); assert.equal(new Set(s).size, s.length); });
 test('sitemap lists real pages only', () => { const x = sitemap([...all.keys()]); assert.doesNotMatch(x, /health|JOBNAME|google1168|mount-st-mary/); assert.equal(x.match(/<loc>/g).length, all.size); });

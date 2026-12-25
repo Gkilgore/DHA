@@ -13,7 +13,7 @@ const P = 'assets/img/portfolio/', D = 'assets/img/Service_Detail_Pages/', A = '
 export const services = [
   { file: 'Service-details_Scoreboards.html', name: 'Scoreboards', select: 'Scoreboard', filter: 'filter-score',
     title: 'Scoreboard Installation & Upgrades | DHA Contracting', type: 'Scoreboard installation and upgrades',
-    desc: 'Design, install, upgrade, and maintain scoreboards for schools, colleges, and pro venues nationwide with turnkey project management.',
+    desc: 'DHA Contracting installs indoor and outdoor scoreboards for schools, colleges, towns and organizations. Daktronics, Nevco and other major brands.',
     intro: 'We install indoor and outdoor scoreboards for schools, towns and organizations in all 50 states.',
     hero: [S + 'vikings.jpg', 'Vikings field scoreboard with a video panel'],
     lines: [
@@ -27,7 +27,7 @@ export const services = [
 
   { file: 'Service-details_Videoboards.html', name: 'Videoboards', select: 'Videoboard', filter: 'filter-video',
     title: 'LED Videoboard Design & Installation | DHA Contracting', type: 'LED videoboard design and installation',
-    desc: 'Engineer and install HD LED videoboards with custom content integration, control systems, and nationwide support.',
+    desc: 'DHA Contracting installs LED videoboards in stadiums and gyms, including the footing and steel when a job needs them.',
     intro: 'We install LED videoboards in stadiums and gyms, including the footing and steel when you need them.',
     hero: [S + 'horowitz.jpg', 'Lit videoboard at Coach Jerry Horowitz Football Field'],
     lines: [
@@ -41,7 +41,7 @@ export const services = [
 
   { file: 'Service-details_MsgCenters.html', name: 'Message centers', select: 'Msg Center', filter: 'filter-msg',
     title: 'LED Message Center Installation | DHA Contracting', type: 'Programmable message center installation',
-    desc: 'Install and service programmable LED message centers and reader boards with reliable connectivity and training.',
+    desc: 'DHA Contracting installs programmable LED message centers for towns, schools and businesses, including the footing and steel.',
     intro: 'We install programmable signs for towns, schools and businesses.',
     hero: [S + 'charlotte-valley.jpg', 'Charlotte Valley Central School message center'],
     lines: [
@@ -54,7 +54,7 @@ export const services = [
 
   { file: 'Service-details_NewStructures.html', name: 'Structures', select: 'New Structure', filter: 'filter-structure',
     title: 'Sports Structure Fabrication & Poles | DHA Contracting', type: 'Custom scoreboard structures and pole installation',
-    desc: 'Engineer and erect custom steel structures, mounting poles, and foundations to support scoreboards and videoboards.',
+    desc: 'DHA Contracting digs and pours footings and puts up the steel that holds scoreboards, videoboards and message centers.',
     intro: 'We build what holds the board up: footings, steel and suspension systems.',
     hero: [S + 'posts.jpg', 'Three steel posts going up beside a DHA truck'],
     lines: [
@@ -63,12 +63,12 @@ export const services = [
       ['Suspension', 'Systems for displays that hang instead of standing on posts.'],
       ['Existing structures', "We'll look at what you have and recommend keeping it or replacing it."],
     ],
-    photos: [[D + 'Structures/5.jpg', 'Three posts braced beside a football field'], [D + 'Structures/4.jpg', 'Rebar cage in a formed footing'], [D + 'Structures/6.jpg', 'Steel posts braced in the rebar'], [A + 'structure (26).jpg', 'Crew member working on a rebar grid'], [A + 'structure (14).jpg', 'DHA digger truck on a field'], [D + 'Structures/2.jpg', 'Posts held in place with wood bracing'], [D + 'Structures/7.jpg', 'Steel frame hung in a gym']],
+    photos: [[D + 'Structures/5.jpg', 'Three posts braced beside a football field'], [D + 'Structures/4.jpg', 'Rebar cage in a formed footing'], [D + 'Structures/6.jpg', 'Steel posts braced in the rebar'], [A + 'structure (14).jpg', 'DHA digger truck on a field'], [D + 'Structures/2.jpg', 'Posts held in place with wood bracing'], [D + 'Structures/7.jpg', 'Steel frame hung in a gym']],
     related: ['MtOliveVB', 'Aberdeen_MC', 'vernonMC'] },
 
   { file: 'Service-details_Service.html', name: 'Repair', select: 'Repair/Service',
     title: 'Scoreboard Troubleshooting & Repair | DHA Contracting', type: 'Scoreboard and videoboard troubleshooting and repair',
-    desc: 'Diagnose, service, and repair scoreboards, videoboards, and control systems with rapid response technicians.',
+    desc: 'DHA Contracting troubleshoots and repairs scoreboards and signs from the major brands, orders parts and does manufacturer warranty work.',
     intro: 'We repair scoreboards and signs from the major brands.',
     hero: [T + 'service_LB.jpg', 'Ladder up at a Long Branch Public Schools scoreboard'],
     lines: [
@@ -76,12 +76,12 @@ export const services = [
       ['Parts', 'We order the replacement parts and install them.'],
       ['Warranty', 'We do manufacturer warranty work.'],
     ],
-    photos: [[D + 'Service/1.jpg', 'Crew working from a lift basket in a stadium'], [D + 'Service/6.jpg', 'Circuit board and wiring inside a scoreboard'], [D + 'Service/3.jpg', 'Ladder up at the Mahwah Thunderbirds scoreboard'], [D + 'Service/5.jpg', 'Vic Kubu Warrior Field scoreboard during service'], [D + 'Service/2.jpg', 'Shabazz Bulldogs gym scoreboard']],
+    photos: [[D + 'Service/6.jpg', 'Circuit board and wiring inside a scoreboard'], [D + 'Service/3.jpg', 'Ladder up at the Mahwah Thunderbirds scoreboard'], [D + 'Service/5.jpg', 'Vic Kubu Warrior Field scoreboard during service'], [D + 'Service/2.jpg', 'Shabazz Bulldogs gym scoreboard']],
     related: [] },
 
   { file: 'Service-details_Other.html', name: 'Shot clocks', heading: 'Shot clocks & more', select: 'Other Installation', filter: 'filter-other',
     title: 'Custom Fabrication & Specialty Services | DHA Contracting', type: 'Custom fabrication and specialty display services',
-    desc: 'Provide signage, rigging, cabling, and specialty fabrication that support unique scoreboard and display projects.',
+    desc: 'DHA Contracting installs shot clocks, end-of-period lights, locker room clocks, sound systems and roadway displays.',
     intro: 'We also install the smaller equipment around the scoreboard, and displays that have nothing to do with sports.',
     hero: [T + 'OtherEOP.jpg', 'Shot clock and end-of-period lights at Yorktown High School'],
     lines: [
@@ -96,7 +96,7 @@ export const services = [
 
   { file: 'Service-details_Rental.html', name: 'Rentals', heading: 'Scoreboard rentals', select: 'Scoreboard Rentals', unlisted: true,
     title: 'Scoreboard Rentals for Events | DHA Contracting', type: 'Temporary scoreboard rentals',
-    desc: 'Short-term scoreboard rentals with delivery, setup, and on-site support for tournaments, graduations, and special events.',
+    desc: 'Rent a scoreboard for a season, a tournament or while you wait for a new one. DHA Contracting installs it for you.',
     intro: 'We rent scoreboards for a season, a tournament or as long as you need one.',
     hero: [D + 'Rental/rental1.jpg', 'Scoreboard on the wall of a school gym'],
     lines: [
@@ -171,8 +171,8 @@ export const processes = [
       ['Excavation', 'We dig out the footing.', 'assets/img/portfolio/MOlive_VB/2.jpg', 'Excavated footing with rebar'],
       ['Steel', 'The rebar goes in, and the posts are set and braced.', 'assets/img/portfolio/MOlive_VB/4.jpg', 'Steel posts braced in the rebar'],
       ['Concrete', 'We pour the footing with the steel in place.', 'assets/img/portfolio/MOlive_VB/3.jpg', 'Finished concrete footing'],
-      ['Installation', 'The scoreboard or videoboard is lifted up and mounted to the steel.', 'assets/img/portfolio/LongBranch_VB/3.jpg', 'Crew working under a new videoboard'],
-      ['Power', 'We connect the board and power it up.', 'assets/img/Serv_Thmbs/Videoboard.jpg', 'Videoboard showing an American flag', true],
+      ['Installation', 'The scoreboard or videoboard is lifted up and mounted to the steel.', A + 'videoboard (4).jpg', 'Crane truck behind a new videoboard'],
+      ['Power', 'An electrician runs power to the board. We connect it and turn it on.', 'assets/img/Serv_Thmbs/Videoboard.jpg', 'Videoboard showing an American flag', true],
     ] },
   { id: 'outdoor', file: 'process-outdoor.html', name: 'Outdoor swap-out', scene: 'build-scene', job: 'outdoorSwap',
     title: 'Outdoor Scoreboard Replacement | DHA Contracting', desc: 'How DHA Contracting replaces an outdoor scoreboard on its existing posts: site visit, take down, steel, installation and power.',
@@ -183,7 +183,7 @@ export const processes = [
       ['Take down', 'The crane truck lifts the old board off the posts.', 'Drawing of bare posts after the old scoreboard has been taken down'],
       ['Steel', 'New mounting steel goes on the posts.', 'Drawing of new mounting steel on the posts'],
       ['Installation', 'The new board is lifted up and mounted to the steel.', 'Drawing of a crane truck next to the new scoreboard'],
-      ['Power', 'We connect the board and power it up.', 'Drawing of the new scoreboard lit up at night'],
+      ['Power', 'We connect the board to the power already there and turn it on.', 'Drawing of the new scoreboard lit up at night'],
     ]) },
   { id: 'indoor', file: 'process-indoor.html', name: 'Indoor swap-out', scene: 'gym-scene', job: 'indoorSwap',
     title: 'Indoor Scoreboard Replacement | DHA Contracting', desc: 'How DHA Contracting replaces a gym scoreboard: site visit, floor cover and lift, take down, installation and power.',
@@ -194,6 +194,6 @@ export const processes = [
       ['Set up', 'We cover the gym floor and bring in the lift.', 'Drawing of a covered gym floor and a scissor lift'],
       ['Take down', 'The old board is lowered to the floor and rolled out.', 'Drawing of the gym wall after the old scoreboard has been taken down'],
       ['Installation', 'New mounts go on the wall, and the new board is raised and fastened.', 'Drawing of the new scoreboard on the gym wall'],
-      ['Power', 'We connect the board and power it up.', 'Drawing of the new gym scoreboard lit up'],
+      ['Power', 'We connect the board to the power already there and turn it on.', 'Drawing of the new gym scoreboard lit up'],
     ]) },
 ];

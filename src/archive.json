@@ -486,11 +486,6 @@
  },
  {
   "type": "filter-structure",
-  "img": "assets/img/job_archive_photos/structure (3).jpg",
-  "alt": "Crew member drilling a post hole"
- },
- {
-  "type": "filter-structure",
   "img": "assets/img/job_archive_photos/structure (6).jpg",
   "alt": "Steel posts braced in an excavation"
  },
@@ -541,11 +536,6 @@
  },
  {
   "type": "filter-structure",
-  "img": "assets/img/job_archive_photos/structure (20).jpg",
-  "alt": "Crew member working on a post footing"
- },
- {
-  "type": "filter-structure",
   "img": "assets/img/job_archive_photos/structure (21).jpg",
   "alt": "Rebar and a bolted base plate"
  },
@@ -563,11 +553,6 @@
   "type": "filter-structure",
   "img": "assets/img/job_archive_photos/structure (25).jpg",
   "alt": "Excavator digging a footing"
- },
- {
-  "type": "filter-structure",
-  "img": "assets/img/job_archive_photos/structure (26).jpg",
-  "alt": "Crew member working on a rebar grid"
  },
  {
   "type": "filter-structure",
@@ -593,10 +578,5 @@
   "type": "filter-structure",
   "img": "assets/img/job_archive_photos/structure (31).jpg",
   "alt": "Pacers baseball scoreboard on new posts"
- },
- {
-  "type": "filter-structure",
-  "img": "assets/img/job_archive_photos/structure (32).jpg",
-  "alt": "Crew member in a lift working on a steel post"
  }
 ]
