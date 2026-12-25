@@ -19,22 +19,22 @@ function fit() {
 const GLYPH = {0:'0111010001100111010111001100010111 0',1:'00100011000010000100001000010001110',2:'01110100010000100010001000100011111',3:'11111000100010000010000011000101110',4:'00010001100101010010111110001000010',5:'11111100001111000001000011000101110',6:'00110010001000011110100011000101110',7:'11111000010001000100010000100001000',8:'01110100011000101110100011000101110',9:'01110100011000101111000010001001100','-':'00000000000000011111000000000000000'};
 for (const k in GLYPH) GLYPH[k] = GLYPH[k].replace(' ', '');
 const led = { p: 1 };
+const NUMBER = [...'845-826-5862'], dotsWide = ch => ch === '-' ? 3 : 5; // a dash is narrower than a digit, so the digits can be bigger
 function drawLed() {
-  const c = $('.led canvas'), W = c.clientWidth, narrow = W < 700;
-  const rows = narrow ? ['845-', '826-5862'] : ['845-826-5862'];
-  const cols = Math.max(...rows.map(r => r.length)) * 6 - 1, s = W / cols, H = s * (rows.length * 9 - 2), d = Math.min(devicePixelRatio || 1, 2);
+  const c = $('.led canvas'), W = c.clientWidth, cols = NUMBER.reduce((n, ch) => n + dotsWide(ch) + 1, -1), s = W / cols, H = s * 7, d = Math.min(devicePixelRatio || 1, 3);
   if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.height = H + 'px'; }
   const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-  const total = rows.join('').length; let n = 0;
-  rows.forEach((row, ry) => { for (let i = 0; i < cols / 6; i++) {
-    const real = row[i], idx = real ? n++ : -1; let ch = real;
-    if (real && real !== '-' && led.p * total < idx + 1) ch = led.p === 0 ? null : String(Math.floor(Math.random() * 10));
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) {
-      const on = ch && GLYPH[ch][y * 5 + x] === '1', cx = (i * 6 + x + .5) * s, cy = (ry * 9 + y + .5) * s;
+  let left = 0;
+  NUMBER.forEach((real, i) => {
+    const w = dotsWide(real); let ch = real;
+    if (real !== '-' && led.p * NUMBER.length < i + 1) ch = led.p === 0 ? null : String(Math.floor(Math.random() * 10));
+    for (let y = 0; y < 7; y++) for (let x = 0; x < w; x++) {
+      const on = ch && GLYPH[ch][y * 5 + x] === '1', cx = (left + x + .5) * s, cy = (y + .5) * s;
       if (on) { g.fillStyle = 'rgba(249,114,51,.2)'; g.beginPath(); g.arc(cx, cy, s * .72, 0, 7); g.fill(); }
       g.fillStyle = on ? '#ff8a4c' : '#282420'; g.beginPath(); g.arc(cx, cy, s * .37, 0, 7); g.fill();
     }
-  } });
+    left += w + 1;
+  });
 }
 const rollLed = () => gsap.fromTo(led, { p: 0 }, { p: 1, duration: 1.7, ease: 'none', overwrite: true, onUpdate: drawLed });
 
