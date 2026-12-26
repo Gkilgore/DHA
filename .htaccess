@@ -8,6 +8,10 @@ SetEnv RECAPTCHA_SECRET_KEY "6LfSB4IsAAAAAADpVpcTeF60PycoL2rJhigKrYhb"
 # Retired pages go to their replacements; source files are not public
 <IfModule mod_rewrite.c>
 RewriteEngine On
+# One address for every page: www. Form posts, the Google ownership file and certificate checks are left alone
+RewriteCond %{HTTP_HOST} ^dhacontracting\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule !^(google11685ce420dea4d7\.html$|\.well-known/) https://www.dhacontracting.com%{REQUEST_URI} [R=301,NE,L]
 RewriteRule ^portfolio_Sites/portfolio_JOBNAME\.html$ /portfolio_Sites/portfolio_MtOliveVB.html [R=301,L]
 RewriteRule ^Service-details_Lights\.html$ /index.html#services [R=301,NE,L]
 RewriteRule ^blog/case-study-mount-st-mary\.html$ /blog.html [R=301,L]

@@ -28,8 +28,9 @@ test('one h1, a title, a description, an address and the ads tag on every page',
   each((html, f) => { assert.equal(html.match(/<h1/g).length, 1, f); assert.match(html, /<meta name="description" content="[^"]{40,}"/, f); assert.match(html, /rel="canonical" href="https:\/\/www\.dhacontracting\.com\//, f); assert.ok(html.includes('AW-11479996666'), f); assert.doesNotMatch(html, /noindex/, f); });
   const t = [...all.values()].map(h => h.match(/<title>(.*?)<\/title>/)[1]); assert.equal(new Set(t).size, t.length);
 });
-test('wording the site should never use again', () => each((html, f) => assert.doesNotMatch(html, /northeast|vision|to life|seamless|state-of-the-art|elevate|cutting-edge|thrilled|solutions|decades|still standing|installed right/i, f)));
+test('wording the site should never use again', () => each((html, f) => assert.doesNotMatch(html, /northeast|vision|to life|seamless|state-of-the-art|elevate|cutting-edge|thrilled|solutions|decades|still standing|installed right|nationwide|50 states|fabrication|DHA project details/i, f)));
 test('the site never offers lighting: DHA does not install it', () => each((html, f) => assert.doesNotMatch(html, /lighting|stadium lights|floodlight|NGU|Service-details_Lights/i, f)));
+test('every service page names the states DHA is licensed in', () => { for (const s of services.filter(s => !s.unlisted)) for (const x of ['New Jersey', 'New York', 'Connecticut', 'Pennsylvania']) assert.ok(all.get(s.file).split('<main')[1].includes(x), `${s.file} ${x}`); });
 test('facts stay with the right project', () => { const h = all.get('portfolio_Sites/portfolio_Harrisville_VB.html'); assert.doesNotMatch(h, /Cape May|2023/); });
 test('all 116 archive photos are on the projects page', () => assert.equal(all.get('portfolio.html').match(/data-type="filter-/g).length, 116));
 test('photo names never collide', () => { const s = usedImages().map(slug); assert.equal(new Set(s).size, s.length); });

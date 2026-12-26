@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { site, services, projects, posts, processes } from '../src/data.mjs';
+import { site, services, projects, posts, processes, shotClocks } from '../src/data.mjs';
 import { slug, OUT } from './images.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -25,6 +25,10 @@ const listed = services.filter(s => !s.unlisted);
 const quote = (r, s) => `${r}index.html${s ? `?selection=${encodeURIComponent(s.select)}` : ''}#contact`;
 const url = f => `${site.origin}/${f === 'index.html' ? '' : f}`;
 
+// where a page sits, for search engines: [name, file] from the homepage down
+const trail = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', 'index.html'], ...list].map(([name, f], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url(f) })) });
+const states = site.states.map(name => ({ '@type': 'State', name }));
+
 function layout({ file: f, title, desc, body, ld, head = '', scripts = '', share, home = false }) {
   const r = f.includes('/') ? '../' : '', h = home ? '' : `${r}index.html`;
   return `<!DOCTYPE html>
@@ -46,7 +50,7 @@ function layout({ file: f, title, desc, body, ld, head = '', scripts = '', share
 <link rel="apple-touch-icon" href="${r}assets/img/dha/DHA_Logo.png">
 <link rel="preload" href="${r}assets/vendor/archivo/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}${ver('assets/css/site.css')}">
-${head}${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n` : ''}${TAG}
+${head}${[ld ?? []].flat().map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>\n`).join('')}${TAG}
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
@@ -66,7 +70,7 @@ ${body}
 <footer>
   <div><a class="big" href="${site.tel}">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a><p>${site.street}<br>${site.town}</p></div>
   <div><h2>Services</h2><ul>${listed.map(s => `<li><a href="${r}${s.file}">${esc(s.name)}</a></li>`).join('')}</ul></div>
-  <div><h2>DHA Contracting</h2><ul><li><a href="${r}process.html">Our process</a></li><li><a href="${r}portfolio.html">Projects</a></li><li><a href="${h}#family">About</a></li><li><a href="${r}blog.html">Blog</a></li><li><a href="${site.instagram}">Instagram</a></li><li><a href="${site.facebook}">Facebook</a></li></ul></div>
+  <div><h2>DHA Contracting</h2><ul><li><a href="${r}process.html">Our process</a></li><li><a href="${r}portfolio.html">Projects</a></li><li><a href="${r}${shotClocks.file}">NJ shot clocks</a></li><li><a href="${h}#family">About</a></li><li><a href="${r}blog.html">Blog</a></li><li><a href="${site.instagram}">Instagram</a></li><li><a href="${site.facebook}">Facebook</a></li></ul></div>
   <p class="legal">&copy; DHA Contracting LLC</p>
 </footer>
 <div class="callbar"><a class="btn dark" href="${site.tel}">Call</a><a class="btn hot" href="${h}#contact">Get a quote</a></div>
@@ -106,24 +110,27 @@ const fill = html => html.trim().replace(/\{\{img ([^|}]+)\|([^|}]*)\|([^|}]+)\|
 function homePage() {
   const body = fill(read('src/home.html'));
   return layout({ file: 'index.html', home: true, share: 'assets/img/site/share.jpg', body, // the picture on the card when someone texts the link, 1200 x 630
-    title: 'DHA Contracting | Nationwide Scoreboard & LED Display Installers',
+    title: 'Scoreboard & Videoboard Installers in New Jersey | DHA Contracting',
     desc: 'DHA Contracting installs scoreboards, videoboards, message centers and steel structures. Based in Mahwah, NJ. Licensed and insured in NY, NJ, CT and PA.',
     head: `<link rel="stylesheet" href="${ver('assets/css/home.css')}">\n${imports({ 'quote-form': 'form', gesture: 'gesture', pager: 'pager' })}`,
     scripts: gsapFor('home'),
     ld: { '@context': 'https://schema.org', ...business, image: `${site.origin}/assets/img/dha/DHA_Logo.png`, url: `${site.origin}/`, telephone: '+1-845-826-5862', email: site.email, foundingDate: '2019',
       address: { '@type': 'PostalAddress', streetAddress: site.street, addressLocality: 'Mahwah', addressRegion: 'NJ', postalCode: '07430', addressCountry: 'US' },
-      areaServed: { '@type': 'Country', name: 'United States' }, sameAs: [site.instagram, site.facebook] } });
+      areaServed: states, sameAs: [site.instagram, site.facebook] } });
 }
+
+const service = (s, areaServed) => ({ '@context': 'https://schema.org', '@type': 'Service', '@id': `${url(s.file)}#service`, name: s.type, serviceType: s.type, description: s.desc, provider: business, areaServed, url: url(s.file) });
 
 function servicePage(s) {
   const head = s.heading ?? s.name, rel = s.related.map(id => projects.find(p => p.id === id));
   return layout({ file: s.file, title: s.title, desc: s.desc, share: s.hero[0],
-    ld: { '@context': 'https://schema.org', '@type': 'Service', '@id': `${url(s.file)}#service`, name: s.title.split(' | ')[0], serviceType: s.type, description: s.desc, provider: business, areaServed: { '@type': 'Country', name: 'United States' }, url: url(s.file) },
+    ld: [service(s, states), trail([[head, s.file]])],
     body: `<main id="top">
 ${top({ r: '', crumb: '<a href="index.html#services">Services</a>', name: head, lede: s.intro, photo: s.hero, ask: buttons('', s) })}
 <section class="lines" aria-label="What we do"><ul>
   ${s.lines.map(([a, b]) => `<li><strong class="xl">${esc(a)}</strong><span>${esc(b)}</span></li>`).join('\n  ')}
-</ul></section>
+</ul>${s.name === shotClocks.service ? `
+<p class="also">${esc(shotClocks.call)} <a href="${shotClocks.file}">${esc(shotClocks.more)}</a></p>` : ''}</section>
 ${s.photos.length ? `<section class="set smooth">
   <h2 class="cast">Photos</h2>
   ${shots(s.photos, '')}
@@ -139,7 +146,7 @@ ${ask('', s)}
 
 function projectPage(p, i) {
   const s = services.find(x => x.name === p.service), next = projects[(i + 1) % projects.length], r = '../';
-  return layout({ file: p.file, title: p.title, desc: `${p.name}: ${p.line}. Installed by DHA Contracting.`, share: p.photos[0][0], body: `<main id="top">
+  return layout({ file: p.file, title: p.title, desc: `${p.name}: ${p.line}. Installed by DHA Contracting.`, share: p.photos[0][0], ld: trail([['Projects', 'portfolio.html'], [p.name, p.file]]), body: `<main id="top">
 ${top({ r, crumb: '<a href="../portfolio.html">Projects</a>', name: p.name, lede: p.line + '.', photo: p.photos[0], ask: buttons(r, s) })}
 <section class="facts">
   <dl>${p.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -154,6 +161,27 @@ ${top({ r, crumb: '<a href="../portfolio.html">Projects</a>', name: p.name, lede
   <div class="jobs">${card(next, r, '48vw')}</div>
 </section>
 ${ask(r, s)}
+</main>` });
+}
+
+function shotClockPage(p) {
+  const s = services.find(x => x.name === p.service), job = projects.find(x => x.id === p.related);
+  return layout({ file: p.file, title: p.title, desc: p.desc, share: p.photo[0],
+    ld: [service(p, states[0]), trail([[s.name, s.file], [p.name, p.file]])],
+    body: `<main id="top">
+${top({ r: '', crumb: `<a href="index.html#services">Services</a> / <a href="${s.file}">${esc(s.name)}</a>`, name: p.name, lede: p.intro, photo: p.photo, tag: 'Wagner College, 2022', ask: buttons('', s) })}
+<article class="read">
+${read('src/shot-clocks-nj.html').trim()}
+</article>
+<section class="set smooth">
+  <h2 class="cast">Photos</h2>
+  ${shots(p.photos, '')}
+</section>
+<section class="set smooth">
+  <h2 class="cast">Project</h2>
+  <div class="jobs">${card(job, '', '48vw')}</div>
+</section>
+${ask('', s)}
 </main>` });
 }
 
@@ -187,7 +215,7 @@ ${ask('')}
 }
 
 const KINDS = [['', 'All'], ['filter-score', 'Scoreboards'], ['filter-video', 'Videoboards'], ['filter-msg', 'Message centers'], ['filter-structure', 'Structures'], ['filter-other', 'Other']];
-const projectsPage = () => layout({ file: 'portfolio.html', title: 'DHA Contracting - Portfolio', share: 'assets/img/site/cape-may.jpg',
+const projectsPage = () => layout({ file: 'portfolio.html', title: 'Scoreboard & Videoboard Projects | DHA Contracting', share: 'assets/img/site/cape-may.jpg',
   desc: 'Scoreboards, videoboards, message centers and steel structures installed by DHA Contracting for schools, towns and organizations.',
   body: `<main id="top">
 ${top({ r: '', crumb: '<a href="index.html">Home</a>', name: 'Projects', lede: 'Schools, towns, colleges and a ferry terminal. Pick a project for the details, or scroll down to the photo archive.', photo: ['assets/img/portfolio/Union_SB/1.jpg', 'DHA crane truck lifting the Union scoreboard into place'], tag: 'Union High School, 2021', ask: buttons('') })}
@@ -203,7 +231,7 @@ ${top({ r: '', crumb: '<a href="index.html">Home</a>', name: 'Projects', lede: '
 ${ask('')}
 </main>` });
 
-const blogPage = () => layout({ file: 'blog.html', title: 'DHA Contracting - Blog', desc: 'Notes from DHA Contracting on buying a scoreboard and taking care of a videoboard.', share: posts[0].photo[0], body: `<main id="top">
+const blogPage = () => layout({ file: 'blog.html', title: 'Scoreboard & Videoboard Blog | DHA Contracting', desc: 'Notes from DHA Contracting on buying a scoreboard and taking care of a videoboard.', share: posts[0].photo[0], body: `<main id="top">
 ${top({ r: '', crumb: '<a href="index.html">Home</a>', name: 'Blog', lede: 'Notes on buying scoreboards and taking care of them.', photo: posts[0].photo, ask: buttons('') })}
 <section class="set smooth" aria-label="Posts">
   <div class="jobs">${posts.map(p => `<a class="job" href="${p.file}"><span class="photo" style="aspect-ratio:4/3">${img([p.photo[0], ''], { sizes: '(max-width:800px) 100vw, 48vw' })}</span><strong class="xl">${esc(p.name)}</strong><span class="d">${p.when}</span></a>`).join('\n  ')}</div>
@@ -222,7 +250,7 @@ ${ask('../')}
 </main>` });
 
 export function pages() {
-  return new Map([['index.html', homePage()], ...services.map(s => [s.file, servicePage(s)]), ...processes.map(p => [p.file, processPage(p)]), ['portfolio.html', projectsPage()], ...projects.map((p, i) => [p.file, projectPage(p, i)]), ['blog.html', blogPage()], ...posts.map(p => [p.file, postPage(p)])]);
+  return new Map([['index.html', homePage()], ...services.map(s => [s.file, servicePage(s)]), [shotClocks.file, shotClockPage(shotClocks)], ...processes.map(p => [p.file, processPage(p)]), ['portfolio.html', projectsPage()], ...projects.map((p, i) => [p.file, projectPage(p, i)]), ['blog.html', blogPage()], ...posts.map(p => [p.file, postPage(p)])]);
 }
 export const sitemap = files => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files.map(f => `  <url><loc>${url(f)}</loc></url>`).join('\n')}\n</urlset>\n`;
 
