@@ -2,6 +2,7 @@
 export const site = {
   origin: 'https://www.dhacontracting.com',
   phone: '(845) 826-5862', tel: 'tel:+18458265862', email: 'Dylan@dhacontracting.com',
+  states: ['New Jersey', 'New York', 'Connecticut', 'Pennsylvania'], // where DHA is licensed and insured
   street: '15 Boulder Trail', town: 'Mahwah, NJ 07430',
   instagram: 'https://www.instagram.com/dha_contracting',
   facebook: 'https://www.facebook.com/p/DHA-Contracting-LLC-100079080518450/',
@@ -12,9 +13,9 @@ const P = 'assets/img/portfolio/', D = 'assets/img/Service_Detail_Pages/', A = '
 /* `select` is the option the quote form starts on. Its values must match the list in contact.php. */
 export const services = [
   { file: 'Service-details_Scoreboards.html', name: 'Scoreboards', select: 'Scoreboard', filter: 'filter-score',
-    title: 'Scoreboard Installation & Upgrades | DHA Contracting', type: 'Scoreboard installation and upgrades',
-    desc: 'DHA Contracting installs indoor and outdoor scoreboards for schools, colleges, towns and organizations. Daktronics, Nevco and other major brands.',
-    intro: 'We install indoor and outdoor scoreboards for schools, towns and organizations.',
+    title: 'Scoreboard Installation in NJ, NY, CT & PA | DHA Contracting', type: 'Scoreboard installation',
+    desc: 'Indoor and outdoor scoreboard installation for schools, colleges and towns in NJ, NY, CT and PA. Daktronics, Nevco and other major brands.',
+    intro: 'We install indoor and outdoor scoreboards for schools, colleges and towns in New Jersey, New York, Connecticut and Pennsylvania.',
     hero: [S + 'vikings.jpg', 'Vikings field scoreboard with a video panel'],
     lines: [
       ['Outdoor', 'Football, baseball, softball, soccer and lacrosse boards, on new steel or an existing structure.'],
@@ -26,9 +27,9 @@ export const services = [
     related: ['Union_SB', 'PrincetonDay_SB', 'SouthBrunswick_SB'] },
 
   { file: 'Service-details_Videoboards.html', name: 'Videoboards', select: 'Videoboard', filter: 'filter-video',
-    title: 'LED Videoboard Design & Installation | DHA Contracting', type: 'LED videoboard design and installation',
-    desc: 'DHA Contracting installs LED videoboards in stadiums and gyms, including the footing and steel when a job needs them.',
-    intro: 'We install LED videoboards in stadiums and gyms, including the footing and steel when you need them.',
+    title: 'LED Videoboard Installation for Schools | DHA Contracting', type: 'LED videoboard installation',
+    desc: 'LED videoboard installation for stadiums and gyms in NJ, NY, CT and PA, including the footing and steel when a job needs them.',
+    intro: 'We install LED videoboards in stadiums and gyms in New Jersey, New York, Connecticut and Pennsylvania, including the footing and steel when you need them.',
     hero: [S + 'horowitz.jpg', 'Lit videoboard at Coach Jerry Horowitz Football Field'],
     lines: [
       ['Games', 'Show the score, replays, live video and player profiles.'],
@@ -40,9 +41,9 @@ export const services = [
     related: ['MtOliveVB', 'Harrisville_VB'] },
 
   { file: 'Service-details_MsgCenters.html', name: 'Message centers', select: 'Msg Center', filter: 'filter-msg',
-    title: 'LED Message Center Installation | DHA Contracting', type: 'Programmable message center installation',
-    desc: 'DHA Contracting installs programmable LED message centers for towns, schools and businesses, including the footing and steel.',
-    intro: 'We install programmable signs for towns, schools and businesses.',
+    title: 'LED Message Center Installation for Towns & Schools | DHA Contracting', type: 'Programmable message center installation',
+    desc: 'LED message center installation for towns, schools and businesses in NJ, NY, CT and PA, including the footing and steel.',
+    intro: 'We install programmable LED signs for towns, schools and businesses in New Jersey, New York, Connecticut and Pennsylvania.',
     hero: [S + 'charlotte-valley.jpg', 'Charlotte Valley Central School message center'],
     lines: [
       ['Messages', 'Show text, photos, video and animation.'],
@@ -53,9 +54,9 @@ export const services = [
     related: ['Aberdeen_MC', 'vernonMC'] },
 
   { file: 'Service-details_NewStructures.html', name: 'Structures', select: 'New Structure', filter: 'filter-structure',
-    title: 'Sports Structure Fabrication & Poles | DHA Contracting', type: 'Custom scoreboard structures and pole installation',
-    desc: 'DHA Contracting digs and pours footings and puts up the steel that holds scoreboards, videoboards and message centers.',
-    intro: 'We build what holds the board up: footings, steel and suspension systems.',
+    title: 'Scoreboard Footings & Steel Structures | DHA Contracting', type: 'Scoreboard footings and steel structures',
+    desc: 'DHA Contracting digs and pours footings and puts up the steel that holds scoreboards, videoboards and message centers in NJ, NY, CT and PA.',
+    intro: 'We build what holds the board up: footings, steel and suspension systems. We work in New Jersey, New York, Connecticut and Pennsylvania.',
     hero: [S + 'posts.jpg', 'Three steel posts going up beside a DHA truck'],
     lines: [
       ['Footings', 'Excavation, forms, rebar and concrete, including spread footings.'],
@@ -66,10 +67,10 @@ export const services = [
     photos: [[D + 'Structures/5.jpg', 'Three posts braced beside a football field'], [D + 'Structures/4.jpg', 'Rebar cage in a formed footing'], [D + 'Structures/6.jpg', 'Steel posts braced in the rebar'], [A + 'structure (14).jpg', 'DHA digger truck on a field'], [D + 'Structures/2.jpg', 'Posts held in place with wood bracing'], [D + 'Structures/7.jpg', 'Steel frame hung in a gym']],
     related: ['MtOliveVB', 'Aberdeen_MC', 'vernonMC'] },
 
-  { file: 'Service-details_Service.html', name: 'Repair', select: 'Repair/Service',
-    title: 'Scoreboard Troubleshooting & Repair | DHA Contracting', type: 'Scoreboard and videoboard troubleshooting and repair',
-    desc: 'DHA Contracting troubleshoots and repairs scoreboards and signs from the major brands, orders parts and does manufacturer warranty work.',
-    intro: 'We repair scoreboards and signs from the major brands.',
+  { file: 'Service-details_Service.html', name: 'Repair', heading: 'Scoreboard repair', select: 'Repair/Service',
+    title: 'Scoreboard Repair in NJ, NY, CT & PA | DHA Contracting', type: 'Scoreboard and videoboard troubleshooting and repair',
+    desc: 'Scoreboard repair in NJ, NY, CT and PA. DHA Contracting troubleshoots scoreboards and signs from the major brands, orders parts and does warranty work.',
+    intro: 'We repair scoreboards and signs from the major brands in New Jersey, New York, Connecticut and Pennsylvania.',
     hero: [T + 'service_LB.jpg', 'Ladder up at a Long Branch Public Schools scoreboard'],
     lines: [
       ['Troubleshooting', "We find out what's wrong and tell you what it takes to fix it."],
@@ -80,9 +81,9 @@ export const services = [
     related: [] },
 
   { file: 'Service-details_Other.html', name: 'Shot clocks', heading: 'Shot clocks & more', select: 'Other Installation', filter: 'filter-other',
-    title: 'Custom Fabrication & Specialty Services | DHA Contracting', type: 'Custom fabrication and specialty display services',
-    desc: 'DHA Contracting installs shot clocks, end-of-period lights, locker room clocks, sound systems and roadway displays.',
-    intro: 'We also install the smaller equipment around the scoreboard, and displays that have nothing to do with sports.',
+    title: 'Shot Clock Installation for Gyms & Fields | DHA Contracting', type: 'Shot clock and gym equipment installation',
+    desc: 'Shot clock installation in NJ, NY, CT and PA. DHA Contracting also installs end-of-period lights, locker room clocks, sound systems and roadway displays.',
+    intro: 'We install shot clocks and the other equipment around the scoreboard in New Jersey, New York, Connecticut and Pennsylvania. We also do displays that have nothing to do with sports.',
     hero: [T + 'OtherEOP.jpg', 'Shot clock and end-of-period lights at Yorktown High School'],
     lines: [
       ['Shot clocks', 'Above the backboard or beside the field.'],
@@ -109,54 +110,65 @@ export const services = [
 ];
 
 export const projects = [
-  { id: 'MtOliveVB', name: 'Mt. Olive High School', short: 'Mt. Olive', title: 'DHA Project Details: Mount Olive HS', line: 'Football videoboard, footing and custom steel, 2022', service: 'Videoboards',
-    facts: [['Work', 'Videoboard, footing and custom steel'], ['Completed', 'August 23, 2022']],
+  { id: 'MtOliveVB', name: 'Mt. Olive High School', short: 'Mt. Olive', title: 'Mount Olive High School Videoboard, NJ | DHA Contracting', line: 'Football videoboard, footing and custom steel, 2022', service: 'Videoboards',
+    facts: [['Work', 'Videoboard, footing and custom steel'], ['Location', 'Flanders, NJ'], ['Completed', 'August 23, 2022']],
     text: ['We installed this videoboard at Mt. Olive High School\'s new football stadium. We also poured the spread footing and put up the custom steel structure that holds the board.'],
     photos: [['MOlive_VB/9', 'Mount Olive videoboard showing an American flag'], ['MOlive_VB/2', 'Rebar grid in the excavated footing'], ['MOlive_VB/4', 'Steel posts braced in the rebar'], ['MOlive_VB/3', 'Finished concrete footing'], ['MOlive_VB/6', 'Three steel posts standing on the footing'], ['MOlive_VB/7', 'Mount Olive videoboard lit up'], ['MOlive_VB/8', 'Mount Olive videoboard showing a photo of two children']] },
-  { id: 'Union_SB', name: 'Union High School', short: 'Union', title: 'DHA Project Details: Union HS', line: 'Daktronics football scoreboard with an arched sign, 2021', service: 'Scoreboards',
+  { id: 'Union_SB', name: 'Union High School', short: 'Union', title: 'Union High School Football Scoreboard, NJ | DHA Contracting', line: 'Daktronics football scoreboard with an arched sign, 2021', service: 'Scoreboards',
     facts: [['Work', 'Football scoreboard'], ['Location', 'Union, NJ'], ['Equipment', 'Daktronics'], ['Completed', 'April 27, 2021']],
     text: ['We installed this Daktronics football scoreboard at Union High School in New Jersey. The arch across the top carries the school\'s name and logo.'],
     photos: [[S + 'union-wide.jpg', 'Union Farmers football scoreboard'], ['Union_SB/1', 'DHA crane truck lifting the Union scoreboard into place']] },
-  { id: 'CapeMayFerry', name: 'Cape May / Lewes Ferry', short: 'Cape May / Lewes Ferry', title: 'DHA Project Details: Cape May / Lewes Ferry', line: 'Daktronics toll booth and lane displays, 2023', service: 'Shot clocks',
+  { id: 'CapeMayFerry', name: 'Cape May / Lewes Ferry', short: 'Cape May / Lewes Ferry', title: 'Cape May / Lewes Ferry Toll Booth Displays | DHA Contracting', line: 'Daktronics toll booth and lane displays, 2023', service: 'Shot clocks',
     facts: [['Work', 'Toll booth and lane displays'], ['Equipment', 'Daktronics'], ['Completed', 'Spring 2023']],
     text: ['The ferry\'s toll booth was being renovated, and we replaced its old lane displays with a Daktronics system.', 'It has a scrolling text display for alerts, lane markers that show which booths are open, and a large fixed sign across the top.'],
     photos: [[S + 'cape-may.jpg', 'Finished Cape May / Lewes Ferry toll booth displays'], ['capeMayFerry/capeMayFerry4', 'Crew member in a lift working on the toll booth roof'], ['capeMayFerry/capeMayFerry5', 'Lift in front of the toll booth during the installation'], ['capeMayFerry/capeMayFerry2', 'Toll booth with lifts and a work truck'], ['capeMayFerry/capeMayFerry3', 'Cape May / Lewes Ferry sign seen from behind']] },
-  { id: 'Aberdeen_MC', name: 'Aberdeen Township', short: 'Aberdeen Township', title: 'DHA Project Details: Aberdeen Township Msg Center', line: 'Daktronics message center, footing and steel, 2020', service: 'Message centers',
+  { id: 'Aberdeen_MC', name: 'Aberdeen Township', short: 'Aberdeen Township', title: 'Aberdeen Township Message Center, NJ | DHA Contracting', line: 'Daktronics message center, footing and steel, 2020', service: 'Message centers',
     facts: [['Work', 'Message center, footing and steel'], ['Location', 'Aberdeen Township, NJ'], ['Equipment', 'Daktronics'], ['Completed', 'November 16, 2020']],
     text: ['We dug and poured a new spread footing, put up the steel and installed the Daktronics message center on top of it.'],
     photos: [['Aberdeen_MC/4', 'Finished Aberdeen Township message center'], ['Aberdeen_MC/1', 'Footing forms with anchor bolts'], ['Aberdeen_MC/2', 'Finished concrete footing before backfill'], ['Aberdeen_MC/3', 'Aberdeen Township message center from the side']] },
-  { id: 'vernonMC', name: 'Vernon Township', short: 'Vernon Township', title: 'DHA Project Details: Vernon Township Msg Center', line: 'Daktronics message center on a new steel structure, 2021', service: 'Message centers',
+  { id: 'vernonMC', name: 'Vernon Township', short: 'Vernon Township', title: 'Vernon Township Message Center, NJ | DHA Contracting', line: 'Daktronics message center on a new steel structure, 2021', service: 'Message centers',
     facts: [['Work', 'Message center and steel structure'], ['Location', 'Vernon, NJ'], ['Equipment', 'Daktronics'], ['Completed', 'April 3, 2021']],
     text: ['We built a new steel structure for Vernon Township and installed a Daktronics message center on it.'],
     photos: [['Vernon_MC/4', 'Finished Vernon Township message center'], ['Vernon_MC/0', 'Crew member working on the steel frame'], ['Vernon_MC/1', 'Steel frame with ladders on both sides'], ['Vernon_MC/2', 'Finished steel frame'], ['Vernon_MC/3', 'Vernon Township message center before it was turned on']] },
-  { id: 'PrincetonDay_SB', name: 'Princeton Day School', short: 'Princeton Day School', title: 'DHA Project Details: Princeton Day School', line: 'Nevco boards for baseball, softball, soccer and lacrosse', service: 'Scoreboards',
-    facts: [['Work', 'Scoreboards for four sports'], ['Equipment', 'Nevco']],
+  { id: 'PrincetonDay_SB', name: 'Princeton Day School', short: 'Princeton Day School', title: 'Princeton Day School Scoreboards, NJ | DHA Contracting', line: 'Nevco boards for baseball, softball, soccer and lacrosse', service: 'Scoreboards',
+    facts: [['Work', 'Scoreboards for four sports'], ['Location', 'Princeton, NJ'], ['Equipment', 'Nevco']],
     text: ['We installed Nevco scoreboards at Princeton Day School for baseball, softball, soccer and lacrosse, over several visits.'],
     photos: [['PrincetonDay_SB/1', 'Princeton Day School baseball scoreboard'], ['PrincetonDay_SB/2', 'Panthers scoreboard with innings and runs'], ['PrincetonDay_SB/3', 'Jan Baker Field scoreboard'], ['PrincetonDay_SB/4', "Bill Smoyer '60 Field scoreboard"], ['PrincetonDay_SB/5', 'Bob Krueger Field scoreboard']] },
-  { id: 'SouthBrunswick_SB', name: 'South Brunswick High School', short: 'South Brunswick', title: 'DHA Project Details: South Brunswick HS', line: 'Two Daktronics basketball scoreboards, 2020', service: 'Scoreboards',
-    facts: [['Work', 'Two basketball scoreboards'], ['Equipment', 'Daktronics'], ['Completed', 'January 22, 2020']],
+  { id: 'SouthBrunswick_SB', name: 'South Brunswick High School', short: 'South Brunswick', title: 'South Brunswick High School Scoreboards, NJ | DHA Contracting', line: 'Two Daktronics basketball scoreboards, 2020', service: 'Scoreboards',
+    facts: [['Work', 'Two basketball scoreboards'], ['Location', 'South Brunswick, NJ'], ['Equipment', 'Daktronics'], ['Completed', 'January 22, 2020']],
     text: ['We installed two Daktronics basketball scoreboards in the South Brunswick High School gym. One of them has panels that show player stats.'],
     photos: [['SouthBrunswick_SB/1', 'South Brunswick Vikings gym scoreboard'], ['SouthBrunswick_SB/2', 'South Brunswick gym scoreboard with player stat panels']] },
-  { id: 'Wagner_CLOCK', name: 'Wagner College', short: 'Wagner College', title: 'DHA Project Details: Wagner Clocks Install', line: 'Shot clocks and locker room clocks, 2022', service: 'Shot clocks',
-    facts: [['Work', 'Shot clocks and locker room clocks'], ['Completed', 'October 23, 2022']],
+  { id: 'Wagner_CLOCK', name: 'Wagner College', short: 'Wagner College', title: 'Wagner College Shot Clocks, NY | DHA Contracting', line: 'Shot clocks and locker room clocks, 2022', service: 'Shot clocks',
+    facts: [['Work', 'Shot clocks and locker room clocks'], ['Location', 'Staten Island, NY'], ['Completed', 'October 23, 2022']],
     text: ['We installed new shot clocks in the Wagner College basketball gym and clocks in the locker rooms.'],
     photos: [['Wagner_Clocks/1', 'Shot clock above a backboard at Wagner College'], ['Wagner_Clocks/2', 'Locker room clock at Wagner College']] },
-  { id: 'Harrisville_VB', name: 'Harrisville High School', short: 'Harrisville', title: 'DHA Project Details: Harrisville HS', line: 'Videoboard in the main gym', service: 'Videoboards',
-    facts: [['Work', 'Videoboard'], ['Location', 'Main gymnasium']],
+  { id: 'Harrisville_VB', name: 'Harrisville High School', short: 'Harrisville', title: 'Harrisville High School Videoboard, NY | DHA Contracting', line: 'Videoboard in the main gym', service: 'Videoboards',
+    facts: [['Work', 'Videoboard'], ['Location', 'Harrisville, NY'], ['Room', 'Main gym']],
     text: ['We installed this videoboard in the main gym at Harrisville High School.'],
     photos: [['Harrisville_VB/1', 'Harrisville Pirates videoboard showing a basketball score layout'], ['Harrisville_VB/2', 'Harrisville Pirates videoboard before it was turned on']] },
 ].map(p => ({ ...p, file: `portfolio_Sites/portfolio_${p.id}.html`, photos: p.photos.map(([f, alt]) => [f.startsWith('assets') ? f : `${P}${f}.jpg`, alt]) }));
 
 export const posts = [
   { file: 'blog/scoreboard-technology-advancements.html', body: 'post-scoreboards.html', name: 'What schools should know about new scoreboards', date: '2024-01-15', when: 'January 15, 2024',
-    title: 'Advancements in Scoreboard Technology: What Schools Need to Know - DHA Contracting Blog',
+    title: 'Buying a New School Scoreboard: What to Know | DHA Contracting',
     desc: 'What to look at when your school is buying a new scoreboard: brightness, controls, wiring, warranty and cost.',
     intro: 'Brightness, controls, wiring and warranty: what to ask about before you buy.', photo: [P + 'PrincetonDay_SB/4.jpg', "Bill Smoyer '60 Field scoreboard at Princeton Day School"] },
   { file: 'blog/videoboard-maintenance-tips.html', body: 'post-maintenance.html', name: 'How to take care of an LED videoboard', date: '2024-01-08', when: 'January 8, 2024',
-    title: 'Essential Maintenance Tips for LED Videoboards - DHA Contracting Blog',
+    title: 'How to Maintain an LED Videoboard | DHA Contracting',
     desc: 'How to clean and inspect an LED videoboard, what to check each season, and when to call for service.',
     intro: 'What your own staff can check, and when to call someone.', photo: [P + 'Harrisville_VB/1.jpg', 'Harrisville High School videoboard'] },
 ];
+
+/* A page for New Jersey schools that need shot clocks. The rule was checked in December 2026; its text is in src/shot-clocks-nj.html */
+export const shotClocks = {
+  file: 'new-jersey-shot-clocks.html', name: 'New Jersey shot clocks', service: 'Shot clocks',
+  title: 'New Jersey High School Shot Clock Installation | DHA Contracting', type: 'High school shot clock installation',
+  desc: 'New Jersey varsity basketball needs a 35-second shot clock starting in the 2027-28 season. What the rule says, what a gym needs, and how to get a quote.',
+  intro: 'New Jersey varsity basketball needs a 35-second shot clock starting in the 2027–28 season. We install the clocks.',
+  photo: ['assets/img/portfolio/Wagner_Clocks/1.jpg', 'Shot clock above a backboard at Wagner College'],
+  photos: [[T + 'OtherEOP.jpg', 'Shot clock and end-of-period lights at Yorktown High School'], [D + 'Other/4.jpg', 'End-of-period lights around a backboard'], [D + 'Other/3.jpg', 'Nevco locker room clock']],
+  related: 'Wagner_CLOCK', call: 'New Jersey schools need shot clocks for varsity basketball by the 2027–28 season.', more: 'See what the rule requires',
+};
 
 /* Our process: one page per kind of job. A step is [name, text, photo, what the photo shows, true when it is a drawing the live scene doesn't need] */
 const PR = 'assets/img/process/';
